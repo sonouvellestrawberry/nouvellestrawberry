@@ -83,7 +83,7 @@ window.PHOTO_NAMES = function(){
   }).catch(()=>{});
 })();
 
-/* 사진 체크리스트: 주소 끝에 #사진 을 붙이면 열려 */
+/* 사진 체크리스트 (photos.html 전용) */
 function showPhotoList(){
   window.__photoListOpen=true;
   let el=document.getElementById('photolist'); if(!el){ el=document.createElement('div'); el.id='photolist'; document.body.appendChild(el); }
@@ -91,10 +91,8 @@ function showPhotoList(){
   const has=([n,kind,key])=>kind==='wall'?ASSETS[key]:(kind==='avatar'?ASSETS.avatars:kind==='icon'?ASSETS.icons:ASSETS.photos)[key];
   const groups=[['배경','wall'],['프로필 사진','avatar'],['사진','photo'],['앱 아이콘 (선택)','icon']];
   const done=L.filter(has).length;
-  el.innerHTML=`<div class="pl-in"><div class="pl-hd"><b>사진 체크리스트</b><span>${done} / ${L.length}</span><button onclick="document.getElementById('photolist').remove();window.__photoListOpen=false;history.replaceState(null,'',location.pathname)">닫기</button></div>
+  el.innerHTML=`<div class="pl-in"><div class="pl-hd"><b>사진 체크리스트</b><span>${done} / ${L.length}</span>${window.PHOTO_PAGE?'':`<button onclick="document.getElementById('photolist').remove();window.__photoListOpen=false;history.replaceState(null,'',location.pathname)">닫기</button>`}</div>
   <p class="pl-help">깃허브 <b>assets</b> 폴더에 <b>왼쪽 이름 그대로</b> 사진을 올리면 돼. jpg, png 다 돼. 올리고 1~2분 뒤 새로고침.</p>
   ${groups.map(([g,kind])=>{ const rows=L.filter(r=>r[1]===kind); return `<h4>${g}</h4>`+rows.map(r=>{ const u=has(r); return `<div class="pl-row ${u?'ok':''}"><div class="pl-th" style="${u?`background-image:url('${u}')`:''}">${u?'':'?'}</div><div><b>${esc(r[0])}</b><small>${esc(r[3])}</small></div><i>${u?'✓':''}</i></div>`; }).join(''); }).join('')}
   </div>`;
 }
-addEventListener('hashchange',()=>{ if(/사진|photos/.test(decodeURIComponent(location.hash))) showPhotoList(); });
-addEventListener('load',()=>{ if(/사진|photos/.test(decodeURIComponent(location.hash+location.search))) showPhotoList(); });

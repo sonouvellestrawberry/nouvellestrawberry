@@ -291,7 +291,6 @@ function vSetup(){
       <button class="big" data-a="newp">새로 시작</button>
     </div>
     <div style="flex:1"></div>
-    <button data-a="photoList" style="color:#007aff;font-size:15px;padding:10px 14px;margin-bottom:6px">📷 사진 넣기 · 체크리스트</button>
     <small style="color:#999;font-size:12.5px">이름과 4자리 비밀번호로 이 기기에 저장돼요.</small>
   </div></div>`;
 }
@@ -840,7 +839,7 @@ function vSettings(){
       <div class="group"><button class="li" style="padding:12px 16px">${avatar('me','av c','width:60px;height:60px')}<div class="mid"><b style="font-size:21px;font-weight:400">${esc(CAST.me.n)}</b><span style="font-size:13px">플레이어: ${esc(S.name)}</span></div><span class="chev">›</span></button></div>
       <div class="group">${row('#5e5ce6',ic.focus.replace('#bf5af2','#fff').replace('#bf5af2','#fff'),'집중 모드',S.focus?'촬영 중':'끔')}${row('#34c759',w,'배터리',S.battery+'%')}${row('#007aff',w,'배경화면','')}${row('#ff3b30',w,'알림','')}</div>
       <div class="gl">게임</div>
-      <div class="group">${row('#ffd60a','<b style="color:#000">?</b>','힌트 보기','','hint')}${row('#34c759',w,'사진 넣기 · 체크리스트','','photoList')}${row('#8e8e93',w,'지금 저장하기','','saveNow')}${row('#8e8e93',w,'저장하고 나가기','','logout')}${row('#ff3b30',w,'처음부터 다시','','reset')}</div>
+      <div class="group">${row('#ffd60a','<b style="color:#000">?</b>','힌트 보기','','hint')}${row('#8e8e93',w,'지금 저장하기','','saveNow')}${row('#8e8e93',w,'저장하고 나가기','','logout')}${row('#ff3b30',w,'처음부터 다시','','reset')}</div>
       <div class="gf">저장은 이 브라우저에만 남아요. 다른 기기에서는 이어할 수 없어요.</div>
     </div></div>${homeBar()}</div>`;
 }
