@@ -97,4 +97,4 @@ function showPhotoList(){
   </div>`;
 }
 addEventListener('hashchange',()=>{ if(/사진|photos/.test(decodeURIComponent(location.hash))) showPhotoList(); });
-addEventListener('load',()=>{ if(/사진|photos/.test(decodeURIComponent(location.hash))) showPhotoList(); });
+addEventListener('load',()=>{ if(/사진|photos/.test(decodeURIComponent(location.hash+location.search))) showPhotoList(); });

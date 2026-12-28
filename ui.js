@@ -109,6 +109,7 @@ screenEl.addEventListener('click',e=>{
       {l:'그대로 둔다',silent:true,do:()=>{S.flags.igKeptBlock=true;}}]}); break;
     /* 설정 */
     case 'hint': showHint(); break;
+    case 'photoList': showPhotoList(); break;
     case 'saveNow': save(); toast('저장했어요'); break;
     case 'logout': save(); S=null; go({screen:'setup'}); break;
     case 'reset': showAlert('처음부터 다시 할까요?','지금 기록은 사라져요.',[['취소',()=>{}],['다시 하기',()=>{const n=S.name,p=S.pin;S=freshState(n,p);save();bootGame(true);}]]); break;
