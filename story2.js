@@ -8,6 +8,7 @@ PROFILES.dy={status:'새로운 시작 🌱'};
 
 /* ---------- 추가 단서 ---------- */
 Object.assign(CLUES,{
+  receipt:{day:2,t:'예약 취소 영수증',x:'"5월 19일 19:30 · 2인 · 예약 취소". 라온. {ex.s|은는} 그 종이를 아직 지갑에 넣고 다닌다.',h:''},
   mug:{day:3,t:'추억 공간 · 머그컵',x:'내가 못 보낸 머그컵의 짝이 여기 있다. {ex.s}도 버리지 않았다.',h:'추억 공간 사진에서 테이블 위를 눌러봐요.'},
   circle:{day:3,t:'추억 공간 · 달력',x:'5월 19일에 동그라미. 그 옆에 작은 글씨로 "말하기".',h:'추억 공간 사진에서 벽을 눌러봐요.'},
   ring:{day:3,t:'룸메이트의 목격',x:'{mg.s} 말로는, {ex.s} 가방에서 작은 반지 케이스가 떨어졌다.',h:''},
@@ -17,6 +18,7 @@ Object.assign(CLUES,{
   deleted:{day:7,t:'지운 메시지',x:'"결혼 안 해도 돼. 그러니까" 그 새벽에 하려던 말.',h:''},
 });
 Object.assign(SIDE,{
+  xcHj:'X 채팅룸의 그 사람: "{mg.s}, 조용해질 때가 진짜예요."',
   dyTaeo:'{dy.s} 씨가 {ex.s}한테 커피를 타줬다. 연하게.',
   jhjs:'{ca.s} 씨가 {js.s} 씨 방 앞에서 한참 서 있었다.',
   hjmg2:'{hj.s} 씨가 {mg.s} 씨 몰래 휴지를 채워놨다.',
@@ -122,10 +124,11 @@ SCRIPT.d2=[
     {l:'싫은데요 ㅋㅋ',fx:{mg:2,banter3:true},rx:['mg','😆'],go:'no'},
     {l:'편하게 하세요',fx:{mg:1}},
   ]},
-  {msg:['house','mg','오케이 우진아 ㅋㅋ'],d:1200},{go:'x'},
+  {msg:['house','mg','오케이 {me.s|아야} ㅋㅋ'],d:1200},{go:'x'},
   {label:'no'},{msg:['house','mg','아 왜 ㅋㅋㅋㅋ 그럼 나만 놓을게'],d:1300},
   {label:'x'},
-  {msg:['house','hj','{ex.s} 씨 회계사셨구나. 딱 그럴 것 같았어요.'],d:2000},
+  {msg:['house','hj','{ex.s} 씨랑 저랑 동갑이네요. 회계사셨구나.'],d:2000},
+  {msg:['house','mg','어 나도 동갑인데 ㅋㅋ 29 셋'],d:1500},
   {msg:['house','ex','네.'],d:2600},
   {msg:['js','js','야 동갑 ㅋㅋㅋ 이제 반말이다'],d:1500},
   {choice:'js',o:[
@@ -135,52 +138,108 @@ SCRIPT.d2=[
   {msg:['js','js','ㅋㅋㅋ 너 진짜 피곤한 스타일이다 좋아']},
   {sleep:2000},
   {do:()=>{S.time=16*60;}},
-  {msg:['pd','pd','첫 데이트 신청: 함께 장 보러 갈 사람을 한 명 골라주세요. 서로 고르면 데이트가 성사됩니다.']},
+  {msg:['pd','pd','첫 데이트: 식사권 4장 중 하나를 골라주세요. 같은 식사권을 고른 사람과 저녁을 먹게 됩니다.']},
+  {msg:['pd','pd','라온 (양식) · 바닷가 횟집 · 루프탑 바 · 동네 분식']},
   {choice:'pd',o:[
-    {l:'{ex}',fx:{date1:'ex'}},{l:'{mg}',fx:{date1:'mg'}},{l:'{hj}',fx:{date1:'hj'}},{l:'{js}',fx:{date1:'js'}},{l:'{so}',fx:{date1:'so'}},
+    {l:'라온',fx:{ticket:'raon'}},{l:'바닷가 횟집',fx:{ticket:'fish'}},{l:'루프탑 바',fx:{ticket:'roof'}},{l:'동네 분식',fx:{ticket:'bunsik'}},
   ]},
-  {sleep:2500},
-  {do:()=>{ const p=S.flags.date1; const back={ex:S.st.dist>=2,mg:S.st.mg>=4,hj:S.st.hj>=2,js:true,so:S.st.so>=2}[p]; S.flags.date1ok=!!back; S.flags.dateWith=back?p:'js'; }},
-  {msg:['pd','pd','데이트 결과가 나왔습니다. 오후 5시에 출발해주세요.']},
-  {sheet:{inner:true,cap:'오후 5:00 · 장보기 데이트',q:'결과를 확인했다.',o:[{l:'누구랑 가는지 본다'}]}},
+  {sheet:{inner:true,cap:'식사권을 내고 나서야 알았다',q:'라온.\n5주년에 형이 예약했던 곳이다.\n왜 하필 그 이름이 거기 있었을까.',o:[{l:'…'}],if:()=>S.flags.ticket!=='raon'}},
+  {sheet:{inner:true,cap:'식사권을 고르면서',q:'라온.\n5주년에 형이 예약했던 곳.\n손이 먼저 갔다.',o:[{l:'…'}],if:()=>S.flags.ticket==='raon'}},
+  {sleep:2000},
+  {do:()=>{ const t=S.flags.ticket, st=S.st; S.flags.dateWith={raon:'ex',fish:st.mg>=3?'mg':'js',roof:st.hj>=2?'hj':'so',bunsik:st.so>=2?'so':'js'}[t]; S.flags.date1=S.flags.dateWith; S.flags.date1ok=true; }},
+  {msg:['pd','pd','데이트 상대가 정해졌습니다. 오후 6시에 출발해주세요.']},
+  {do:()=>{S.time=18*60;}},
   {if:()=>S.flags.dateWith==='ex',go:'dex'},
   {if:()=>S.flags.dateWith==='mg',go:'dmg'},
   {if:()=>S.flags.dateWith==='hj',go:'dhj'},
   {if:()=>S.flags.dateWith==='so',go:'dso'},
-  /* 준서 (기본) */
-  {sheet:{inner:true,q:'{js.s}. 서로 골랐다. 아니면 둘 다 아무도 안 골라준 건지도.\n카트를 서로 밀겠다고 싸웠다.',o:[
-    {l:'카트에 몰래 과자를 넣는다',fx:{js:2,jsCart:true}},{l:'얌전히 장만 본다',fx:{js:1}}]}},
-  {sheet:{inner:true,q:'"야. 너 X 누군지 나 알 것 같아."\n{js.s|이가} 계산대 앞에서 말했다.',o:[
+  /* 준서 */
+  {scene:{place:'pl_'+'bunsik',who:'js',title:'첫 데이트'}},
+  {sheet:{inner:true,cap:'오후 6:00',q:'{js.s}. 같은 식사권을 골랐다.\n"야 떡볶이 맵기 내기. 진 사람이 계산."',o:[
+    {l:'"제일 매운 걸로"',fx:{js:2,jsCart:true}},{l:'"보통으로 하자"',fx:{js:1}}]}},
+  {sheet:{inner:true,q:'"야. 너 X 누군지 나 알 것 같아."\n{js.s|이가} 단무지를 집으면서 말했다.',o:[
     {l:'"누군데?"',fx:{js:1,jsKnows:true}},{l:'"모르는 게 좋을걸"',fx:{js:2}},{l:'못 들은 척한다',fx:{}}]}},
+  {scene:null},
   {go:'dend'},
   {label:'dex'},
-  {sheet:{inner:true,q:'{ex.s}. 서로 골랐다.\n제작진이 웃었다. 우리만 안 웃었다.',o:[{l:'…'}]}},
-  {sheet:{inner:true,q:'형이 장바구니에 아무 말 없이 감기약을 넣었다.',o:[
-    {l:'"그거 왜 넣어"',fx:{dist:1}},{l:'모른 척한다',fx:{}},{l:'몰래 빼서 다시 넣어둔다',fx:{dist:-1}}]}},
-  {sheet:{inner:true,q:'"아직 파스타 좋아해?"\n형이 진열대를 보며 물었다.',o:[
+  {scene:{place:'pl_raon',who:'ex',title:'라온 · 첫 데이트'}},
+  {sheet:{inner:true,cap:'오후 6:00',q:'형이 먼저 와서 앉아 있었다.\n5주년 때랑 같은 자리.',o:[{l:'…'}]}},
+  {sheet:{inner:true,q:'"…너도 이거 골랐네."',o:[
+    {l:'"형이 고를 줄 알았어"',fx:{dist:2}},{l:'"몰랐어. 진짜로"',fx:{}},{l:'"다른 거 고를 걸 그랬다"',fx:{dist:-2}}]}},
+  {sheet:{inner:true,q:'형이 메뉴판도 안 보고 주문했다. 파스타 두 개.\n"아직 좋아해?"',o:[
     {l:'"응"',fx:{dist:2}},{l:'"이제 별로"',fx:{dist:-1,liePasta:true}}]}},
+  {sheet:{inner:true,q:'계산할 때 형 지갑 사이로 접힌 종이가 보였다.\n"5월 19일 19:30 · 2인 · 예약 취소".\n\n형은 그걸 아직 갖고 다닌다.',o:[{l:'…',do:()=>addClue('receipt')}]}},
+  {scene:null},
   {go:'dend'},
   {label:'dmg'},
-  {sheet:{inner:true,q:'{mg.s}. 서로 골랐다.\n마트 입구에서부터 카트를 타겠다고 했다.',o:[
-    {l:'밀어준다',fx:{mg:2,mgCart:true}},{l:'"서른 다 돼서 뭐 하는 거야"',fx:{mg:1}}]}},
-  {sheet:{inner:true,q:'시식 코너에서 {mg.s|이가} 갑자기 조용해졌다.\n"…형이 이거 좋아했는데."\n누구 얘기인지 묻지 않았다.',o:[
-    {l:'"하준 씨?"',fx:{mg:1,mgOuted:true}},{l:'그냥 하나 더 집어준다',fx:{mg:2}}]}},
+  {scene:{place:'pl_fish',who:'mg',title:'바닷가 횟집 · 첫 데이트'}},
+  {sheet:{inner:true,cap:'오후 6:00',q:'{mg.s}. 같은 식사권.\n들어가자마자 수조 앞에 쭈그려 앉았다. "얘 이름 지어주자."',o:[
+    {l:'"광어 1호"',fx:{mg:2,mgCart:true}},{l:'"먹을 애 이름은 짓는 거 아니야"',fx:{mg:1}}]}},
+  {sheet:{inner:true,q:'회가 나오자 {mg.s|이가} 갑자기 조용해졌다.\n"…형이 이거 좋아했는데."\n누구 얘기인지 묻지 않았다.',o:[
+    {l:'"{hj.s} 씨?"',fx:{mg:1,mgOuted:true}},{l:'그냥 하나 더 집어준다',fx:{mg:2}}]}},
+  {scene:null},
   {go:'dend'},
   {label:'dhj'},
-  {sheet:{inner:true,q:'{hj.s}. 서로 골랐다.\n말이 별로 없는데, 불편하지 않았다.',o:[
-    {l:'조용히 걷는다',fx:{hj:2}},{l:'먼저 말을 건다',fx:{hj:1}}]}},
+  {scene:{place:'pl_roof',who:'hj',title:'루프탑 바 · 첫 데이트'}},
+  {sheet:{inner:true,cap:'오후 6:00',q:'{hj.s} 씨. 같은 식사권.\n노을이 지는 동안 말이 별로 없었는데, 불편하지 않았다.',o:[
+    {l:'조용히 노을을 본다',fx:{hj:2}},{l:'먼저 말을 건다',fx:{hj:1}}]}},
   {sheet:{inner:true,q:'"{mg.s} 씨, 원래 저렇게 시끄러워요?"\n{hj.s} 씨가 물었다. 웃고 있었다.',o:[
-    {l:'"하준 씨가 더 잘 알 것 같은데요"',fx:{hj:1,hjOuted:true}},{l:'"좋은 사람 같아요"',fx:{hj:1}}]}},
+    {l:'"{hj.s} 씨가 더 잘 알 것 같은데요"',fx:{hj:1,hjOuted:true}},{l:'"좋은 사람 같아요"',fx:{hj:1}}]}},
+  {scene:null},
   {go:'dend'},
   {label:'dso'},
-  {sheet:{inner:true,q:'{so.s}. 서로 골랐다.\n"형!! 저 형 고를 줄 알았죠??"',o:[
-    {l:'"몰랐어"',fx:{so:1}},{l:'머리를 헝클어준다',fx:{so:2}}]}},
+  {scene:{place:'pl_bunsik',who:'so',title:'동네 분식 · 첫 데이트'}},
+  {sheet:{inner:true,cap:'오후 6:00',q:'{so.s}. 같은 식사권.\n"형!! 저 형이 분식 고를 줄 알았어요!!"',o:[
+    {l:'"어떻게 알았어"',fx:{so:1}},{l:'머리를 헝클어준다',fx:{so:2}}]}},
+  {sheet:{inner:true,q:'{so.s|이가} 어묵 국물을 내 쪽으로 밀었다.\n"형 아까부터 손 차가워 보여서요."',o:[
+    {l:'국물을 마신다',fx:{so:2}},{l:'"너도 먹어"',fx:{so:1}}]}},
+  {scene:null},
   {label:'dend'},
   {do:()=>{S.time=19*60+30;}},
-  {msg:['house','so','오늘 장보기 조 누구누구였어요?? 저만 궁금해요?'],d:1500},
-  {msg:['house','ca','{ex.s} 씨는 아무도 안 골랐대요'],d:1800,if:()=>S.flags.dateWith!=='ex'&&S.st.dist<2},
+  {msg:['house','so','오늘 데이트 누구누구랑 했어요?? 저만 궁금해요?'],d:1500},
+  {msg:['house','ca','저 {ex.s} 씨랑 라온 갔어요 ㅎㅎ 둘 다 라온 골랐더라고요'],d:1800,if:()=>S.flags.dateWith!=='ex'},
   {do:()=>{ if(S.flags.dateWith!=='ex'&&S.st.dist>=2) S.flags.exPicked1=true; }},
   {sleep:1500},
+  {sleep:1500},
+  {do:()=>{S.time=20*60+30;}},
+  {msg:['pd','pd','X 채팅룸이 열렸습니다. 오늘 데이트 상대의 X와 익명으로 대화할 수 있어요.']},
+  {do:()=>{S.flags.xchatOpen=true;}},
+  {if:()=>S.flags.dateWith==='ex',go:'xc_ex'},
+  {if:()=>S.flags.dateWith==='mg',go:'xc_mg'},
+  {if:()=>S.flags.dateWith==='hj',go:'xc_hj'},
+  {if:()=>S.flags.dateWith==='so',go:'xc_so'},
+  {msg:['xchat','ca','안녕하세요. 오늘 그 사람이랑 데이트하셨죠']},
+  {msg:['xchat','ca','저한테는 장난 하나도 안 치던 사람인데. 오늘도 장난 많이 쳤어요?'],d:2200},
+  {choice:'xchat',o:[{l:'계속이요. 떡볶이로 내기까지',fx:{js:1,xcJs:true}},{l:'생각보다 다정하던데요',fx:{js:2}}]},
+  {msg:['xchat','ca','…그랬구나. 저랑 있을 땐 너무 진지했거든요']},{go:'xc_end'},
+  {label:'xc_mg'},
+  {msg:['xchat','hj','안녕하세요. 오늘 그 사람이랑 데이트하셨죠']},
+  {msg:['xchat','hj','…잘 웃던가요?'],d:2400},
+  {choice:'xchat',o:[{l:'엄청요. 시끄러울 정도로',fx:{mg:1,hj:1}},{l:'가끔 조용해지던데요',fx:{hj:2,xcMgQuiet:true}}]},
+  {msg:['xchat','hj','조용해질 때가 진짜예요. 잘 봐주세요'],d:2400},{do:()=>addSide('xcHj')},{go:'xc_end'},
+  {label:'xc_hj'},
+  {msg:['xchat','mg','안녕하세요!! 오늘 그 형이랑 데이트하셨죠']},
+  {msg:['xchat','mg','형 오늘 웃었어요?? 진짜로??'],d:1800},
+  {choice:'xchat',o:[{l:'웃었어요. 노을 볼 때',fx:{hj:1,mg:1}},{l:'당신 얘기할 때 제일 많이 웃었어요',fx:{mg:2,xcHjMg:true}}]},
+  {msg:['xchat','mg','…아 저 누군지 들켰나 ㅋㅋㅋ'],d:2000},{go:'xc_end'},
+  {label:'xc_so'},
+  {msg:['xchat','cb','오늘 그 애랑 데이트하셨죠']},
+  {msg:['xchat','cb','걔 직진하죠. 저한텐 그렇게 안 했어요.'],d:2400},
+  {choice:'xchat',o:[{l:'엄청요. 어묵 국물까지 밀어줬어요',fx:{so:1}},{l:'아직 어려서 그런가 봐요',fx:{so:-1}}]},
+  {msg:['xchat','cb','…다행이네요.'],d:2000},{go:'xc_end'},
+  {label:'xc_ex'},
+  {msg:['xchat','pd','오늘 데이트 상대의 X는 본인입니다. 대신, 같은 사람을 마음에 둔 분이 질문을 남겼습니다.']},
+  {msg:['xchat','ca','혹시 {ex.s} 씨 X 맞으시죠? 저도 라온 고르려다 늦었어요 ㅎㅎ'],d:2200},
+  {msg:['xchat','ca','그 사람 어떤 사람이에요?'],d:1800},
+  {choice:'xchat',o:[
+    {l:'밥은 먹었냐고 제일 많이 묻는 사람이에요',fx:{dist:2,xcWarm:true}},
+    {l:'별로예요. 기대하지 마세요',fx:{dist:-2,xcCold:true}},
+    {l:'직접 알아보세요',fx:{sway:1}},
+  ]},
+  {msg:['xchat','ca','…아직 좋아하시는구나.'],d:2400,if:()=>S.flags.xcWarm},
+  {label:'xc_end'},
+  {sleep:1500},
+  {msg:['xchat','pd','X 채팅룸이 닫혔습니다.']},
   ...night('오후 11:30 · 2일차가 끝났다','다들 나이를 알게 됐다.\n아무도 우리가 7년을 만났다는 건 모른다.'),
 ];
 
@@ -199,6 +258,7 @@ SCRIPT.d3=[
   {wait:()=>S.flags.sawXroom, hint:['제작진이 보낸 추억 공간 사진을 열어봐요.','사진 속 물건을 하나씩 눌러봐요.']},
   {sleep:1500},
   {do:()=>{S.time=13*60;}},
+  {scene:{place:'xroom',who:'ex',title:'추억 공간 · X 데이트'}},
   {sheet:{inner:true,cap:'오후 1:00 · 추억 공간',q:'{ex.s|이가} 먼저 와 있었다.\n커피를 시켜 놨다. 형 건 연하게, 내 건 아직 진하게.',o:[
     {l:'"형 아직 내 거 진하게 시키네"',fx:{dist:1}},{l:'말없이 앉는다',fx:{}}]}},
   {sheet:{inner:true,q:'"편지… 잘 읽었어."',o:[
@@ -219,6 +279,7 @@ SCRIPT.d3=[
     {l:'"몰라. 지금도 모르겠어"',fx:{dist:1}},
     {l:'"형이 먼저 말해"',fx:{dist:1,under:1}},
     {l:'대답하지 않는다',fx:{dist:-1}}]}},
+  {scene:null},
   {do:()=>{S.time=18*60;}},
   {if:()=>S.st.dist>=3,go:'msgOK'},{go:'afterX'},
   {label:'msgOK'},
@@ -230,14 +291,14 @@ SCRIPT.d3=[
   ]},
   {label:'afterX'},
   {sleep:1500},
-  {msg:['mg','mg','우진아']},
+  {msg:['mg','mg','{me.s|아야}']},
   {msg:['mg','mg','오늘 X 데이트 다녀왔어? 난 다녀와서 또 움ㅋㅋㅋ 아니 안 움'],d:2200},
   {choice:'mg',o:[
     {l:'울었네',fx:{mg:2}},
     {l:'괜찮아?',fx:{mg:2,mgSoft:true}},
   ]},
   {msg:['mg','mg','아 근데 이상한 거 봄']},
-  {msg:['mg','mg','태오 형 가방 열 때 작은 상자 떨어졌는데'],d:2000},
+  {msg:['mg','mg','{ex.s} 형 가방 열 때 작은 상자 떨어졌는데'],d:2000},
   {msg:['mg','mg','반지 케이스 같았어. 형이 엄청 빨리 주워서 넣음'],d:2200},
   {do:()=>{addClue('ring');}},
   {choice:'mg',o:[
@@ -280,14 +341,14 @@ SCRIPT.d4=[
   {do:()=>{S.time=13*60;}},
   {msg:['pd','pd','룸메이트가 바뀝니다.\n{ex.s} · {dy.s}\n{me.s} · {mg.s}\n{js.s} · {hj.s}\n{so.s} · {ca.s}\n{cb.s} (1인실)']},
   {msg:['mg','mg','우리 룸메됨 ㅋㅋㅋㅋ'],d:1800},
-  {msg:['mg','mg','태오 형 메기랑 같은 방 ㅋㅋ 판 재밌어진다'],d:1800},
+  {msg:['mg','mg','{ex.s} 형 메기랑 같은 방 ㅋㅋ 판 재밌어진다'],d:1800},
   {choice:'mg',o:[
     {l:'재밌긴 뭐가 재밌어',fx:{mgSus:1},go:'mad'},
     {l:'잘 됐네',fx:{dist:-1}},
-    {l:'너 하준 씨랑 떨어져서 섭섭한 거 아니고?',fx:{mg:2,hjOuted:true},if:()=>S.side.hjcry||S.side.hjmg},
+    {l:'너 {hj.s} 씨랑 떨어져서 섭섭한 거 아니고?',fx:{mg:2,hjOuted:true},if:()=>S.side.hjcry||S.side.hjmg},
   ]},
   {msg:['mg','mg','ㅋㅋ 아무튼 오늘 밤 수다 각']},{go:'c'},
-  {label:'mad'},{msg:['mg','mg','오… 우진아 너 지금 질투함?']},{msg:['mg','mg','아 알겠어 알겠어 안 물어봄']},
+  {label:'mad'},{msg:['mg','mg','오… {me.s|아야} 너 지금 질투함?']},{msg:['mg','mg','아 알겠어 알겠어 안 물어봄']},
   {label:'c'},
   {sleep:2000},
   {do:()=>{S.time=15*60+30;}},
@@ -305,7 +366,7 @@ SCRIPT.d4=[
   {do:()=>addClue('allergy')},
   {msg:['house','dy','…네?'],d:1500},
   {msg:['house','so','??'],d:1100},
-  {msg:['house','mg','ㅋㅋㅋㅋㅋ 아니 우진이 그걸 어떻게 알아'],d:1500},
+  {msg:['house','mg','ㅋㅋㅋㅋㅋ 아니 {me.s|이} 그걸 어떻게 알아'],d:1500},
   {msg:['house','js','야'],d:1200},
   {msg:['house','ex','알레르기 있어요. 고마워요.'],d:3000},
   {msg:['ex','ex','…땅콩은 왜.'],d:2600},
@@ -319,13 +380,13 @@ SCRIPT.d4=[
   {do:()=>{S.time=21*60;}},
   {msg:['mg','mg','룸메 첫날 밤 ㅋㅋ']},
   {msg:['mg','mg','근데 진지하게 물어봐도 돼?'],d:1800},
-  {msg:['mg','mg','태오 형이 X지?'],d:2400},
+  {msg:['mg','mg','{ex.s} 형이 X지?'],d:2400},
   {choice:'mg',o:[
     {l:'응',fx:{mg:2,toldMg:true,under:1}},
     {l:'아니',fx:{mgSus:1}},
-    {l:'너는 하준 씨지?',fx:{mg:2},go:'back'},
+    {l:'너는 {hj.s} 씨지?',fx:{mg:2},go:'back'},
   ]},
-  {msg:['mg','mg','…그럴 줄 알았어']},{msg:['mg','mg','비밀 지킬게. 대신 나도 하나 말함']},{msg:['mg','mg','나 하준이 형이 X야. 다들 알겠지만 ㅋㅋ']},{do:()=>addSide('hjmg2')},{go:'e4'},
+  {msg:['mg','mg','…그럴 줄 알았어']},{msg:['mg','mg','비밀 지킬게. 대신 나도 하나 말함']},{msg:['mg','mg','나 {hj.s|이} 형이 X야. 다들 알겠지만 ㅋㅋ']},{do:()=>addSide('hjmg2')},{go:'e4'},
   {label:'back'},{msg:['mg','mg','ㅋㅋㅋㅋ 아 이건 반칙이지']},{msg:['mg','mg','…응. 3년 만났어. 내가 너무 시끄러워서 헤어짐']},
   {label:'e4'},
   ...night('오후 11:30 · 4일차가 끝났다','{dy.s} 씨 방에서 웃음소리가 들렸다.\n형 웃음소리였는지는 모르겠다.'),
@@ -353,21 +414,38 @@ SCRIPT.d5=[
     {l:'기도 효과 좋네',fx:{so:1}},
   ]},
   {msg:['so','so','당연히 형이죠 ㅎㅎ']},
+  {scene:{place:'pl_sea',who:'so',title:'강릉 · 랜덤 데이트'}},
   {sheet:{inner:true,cap:'오후 2:00 · 강릉 바다',q:'{so.s|이가} 신발을 벗고 바다로 뛰어들었다.\n"형도 와요!!"',o:[
     {l:'따라 들어간다',fx:{so:2,soSea:true}},{l:'모래사장에서 사진을 찍어준다',fx:{so:1}}]}},
   {sheet:{inner:true,q:'"형. 저 진짜 형 좋아요. 장난 아니고."\n{so.s|이가} 웃지 않고 말했다.',o:[
     {l:'"고마워"',fx:{so:1}},{l:'"나 아직 정리 안 된 사람 있어"',fx:{so:-1,dist:1,honestSo:true}},{l:'"나도 너 좋아"',fx:{so:3,soYes:true}}]}},
+  {scene:null},
   {msg:['house','ca','{ex.s} 씨는 {dy.s} 씨랑 걸렸대요'],d:2000},
   {sleep:2000},
   {do:()=>{S.time=22*60;}},
   {msg:['pd','pd','오늘 밤은 숙소 거실에서 술자리가 있습니다. 문자는 술자리 후에 보내요.']},
+  {scene:{place:'pl_living',who:null,title:'거실 · 진실게임'}},
   {sheet:{inner:true,cap:'밤 10:00 · 진실게임',q:'병이 돌다가 내 앞에서 멈췄다.\n{dy.s}: "이 중에 X 있어요?"',o:[
     {l:'"있어요"',fx:{dist:1,truthX:true}},{l:'"없어요"',fx:{dist:-1,lieX:true}}]}},
   {sheet:{inner:true,q:'다음은 형 차례였다.\n{dy.s}: "지금 마음에 있는 사람 있어요?"\n\n형이 3초 있다가 말했다.\n"…있어요."',o:[{l:'…',do:()=>addClue('truth')}]}},
   {sheet:{inner:true,q:'{mg.s|이가} 나를 보며 물었다.\n"X랑 다시 만날 생각 있어요?"',o:[
     {l:'"모르겠어요"',fx:{}},{l:'"아니요"',fx:{dist:-2,saidNo:true}},{l:'"…있어요"',fx:{dist:2,under:1,saidYes:true}}]}},
+  {scene:{place:'pl_yard',who:'js',title:'마당'}},
   {sheet:{inner:true,q:'술자리가 끝나고 마당.\n{js.s|이가} 옆에 앉았다.\n"너 오늘 대답, 진짜야?"',o:[
     {l:'"진짜야"',fx:{js:1}},{l:'"몰라. 술 마셨잖아"',fx:{js:2}},{l:'{js.s} 어깨에 기댄다',fx:{js:3,jsLean:true}}]}},
+  {scene:null},
+  {msg:['pd','pd','오늘 밤, X와 둘만의 대화 시간 20분이 주어집니다. 마당으로 나와주세요.']},
+  {scene:{place:'pl_yard',who:'ex',title:'X와의 대화',down:20}},
+  {sheet:{inner:true,cap:'밤 11:00',q:'"20분이래."\n형이 먼저 앉았다. "…무슨 말부터 하지."',o:[
+    {l:'"형 먼저 해"',fx:{dist:1}},{l:'"그냥 앉아만 있자"',fx:{dist:1}},{l:'"아까 왜 \'있어요\'라고 했어"',fx:{dist:2,under:1},if:()=>S.clues.truth}]}},
+  {sheet:{inner:true,q:'"그날. 내가 결혼 얘기 꺼낸 날.\n진짜 싫었어?"',o:[
+    {l:'"싫었던 게 아니라 무서웠어"',fx:{dist:2,under:1,toldFear:true},if:()=>S.clues.memo||S.flags.mem4},
+    {l:'"몰라"',fx:{}},{l:'"응. 싫었어"',fx:{dist:-2}}]}},
+  {sheet:{inner:true,q:'"나 그때 종로…"\n형이 말하다 멈췄다.\n"아니다. 마지막 날 말할게."',o:[
+    {l:'"지금 말해"',fx:{under:1}},{l:'"…응"',fx:{dist:1}}]}},
+  {sheet:{inner:true,q:'남은 시간 1분.\n"{me.s}아."\n"응."\n"…아니야. 들어가자."',o:[
+    {l:'형 손을 잡는다',fx:{dist:2,holdHand:true}},{l:'먼저 일어난다',fx:{}}]}},
+  {scene:null},
   {do:()=>{S.time=23*60;}},
   {msg:['pd','pd','오늘의 문자를 보내주세요.']},
   {do:()=>{S.flags.smsOpen=true;}},
@@ -394,6 +472,28 @@ SCRIPT.d6=[
     {l:'"싫었던 게 아니에요. 다 좋은데, 그게 변할까 봐 무서웠어요. 결혼하고 나서 형이 날 안 좋아하면… 그땐 어디로 돌아가요."',fx:{under:2,dist:1},do:()=>addClue('interview'),if:()=>S.clues.memo},
     {l:'"말하고 싶지 않아요."',fx:{dist:-1}}]}},
   {sleep:1500},
+  {sleep:1500},
+  {do:()=>{S.time=13*60;}},
+  {msg:['pd','pd','X 지목 데이트: 오늘은 X가 데이트 상대를 지목합니다.']},
+  {sleep:2500},
+  {if:()=>S.st.dist>=4,go:'xp_me'},
+  {msg:['pd','pd','{ex.s}님이 {dy.s}님을 지목했습니다.']},
+  {sheet:{inner:true,q:'형은 {dy.s} 씨를 지목했다.\n…당연한 거다. 내가 계속 밀어냈으니까.',o:[{l:'…',fx:{sway:1,notPicked:true}}]}},
+  {go:'xp_end'},
+  {label:'xp_me'},
+  {msg:['pd','pd','{ex.s}님이 {me.s}님을 지목했습니다.']},
+  {msg:['house','so','오~~~~~~'],d:1200},
+  {msg:['house','mg','ㅋㅋㅋㅋ 알고 있었음'],d:1500},
+  {scene:{place:'pl_cafe',who:'ex',title:'X 지목 데이트'}},
+  {sheet:{inner:true,cap:'오후 2:00',q:'동네 카페. 형 회사 앞에 있던 데랑 비슷하다.\n형이 내 커피는 진하게, 자기 건 연하게 시켰다. 이번엔 묻지도 않고.',o:[{l:'…'}]}},
+  {sheet:{inner:true,q:'"인터뷰에서… 무서웠다고 했다며."',if:()=>S.clues.interview,o:[
+    {l:'"형도 무서웠어?"',fx:{dist:2,under:1}},{l:'"그 얘기는 내일"',fx:{dist:1}}]}},
+  {sheet:{inner:true,q:'"요즘 무슨 노래 써?"',if:()=>!S.clues.interview,o:[
+    {l:'"형 얘기"',fx:{dist:2,songTold:true}},{l:'"비밀"',fx:{}}]}},
+  {sheet:{inner:true,q:'형이 테이블 위에 손을 올려놨다.\n내 손이랑 딱 한 뼘.',o:[
+    {l:'손끝을 댄다',fx:{dist:2,touchCafe:true}},{l:'컵을 잡는다',fx:{}}]}},
+  {scene:null},
+  {label:'xp_end'},
   {do:()=>{S.time=15*60;}},
   {msg:['pd','pd','마지막 편지를 한 사람에게 쓸 수 있습니다. 내일 최종 선택 전에 전달됩니다.']},
   {choice:'pd',o:[
@@ -404,7 +504,7 @@ SCRIPT.d6=[
   {sleep:1500},
   {do:()=>{S.time=19*60;}},
   {msg:['house','so','내일이 마지막이라니 ㅠㅠㅠ'],d:1500},
-  {msg:['house','mg','울지 마라 시온아'],d:1400},
+  {msg:['house','mg','울지 마라 {so.s|아야}'],d:1400},
   {msg:['house','js','니가 제일 많이 울 듯'],d:1300},
   {msg:['house','mg','…인정'],d:2200},
   {if:()=>S.st.dist>=5,go:'tx'},{go:'n6'},
@@ -480,10 +580,10 @@ window.FINAL_MSG={
   js:{good:'친구야. 나도 너다'}, so:{good:'형!!!!!! 저도요!!!!!'},
 };
 window.ENDINGS = {
-  ex_good:{t:'재회 · 그러니까',x:'거실 한가운데서 형이 왼쪽 주머니에 손을 넣었다.\n작은 상자. 열지는 않았다.\n\n"지금 받으라는 거 아니야. 결혼 안 해도 돼.\n네가 무서울 때마다 꺼내 보라고. 내가 아직 여기 있다는 거."\n\n나는 상자를 받아서 내 주머니에 넣었다.\n그날 밤 {mg.s}와 {hj.s}도 같이 나갔다.\n\n그리고 2절 마지막 줄을 고쳤다.'},
+  ex_good:{t:'재회 · 그러니까',x:'거실 한가운데서 형이 왼쪽 주머니에 손을 넣었다.\n작은 상자. 열지는 않았다.\n\n"지금 받으라는 거 아니야. 결혼 안 해도 돼.\n네가 무서울 때마다 꺼내 보라고. 내가 아직 여기 있다는 거."\n\n나는 상자를 받아서 내 주머니에 넣었다.\n그날 밤 {mg.s|과와} {hj.s}도 같이 나갔다.\n\n그리고 2절 마지막 줄을 고쳤다.'},
   ex_bad:{t:'재회 · 주머니',x:'오해는 다 풀렸다. 종로도, D-17도, 그 새벽 전화도.\n\n형은 아무도 고르지 않았다.\n"너 무서운 거, 이제 알아서. 이번엔 내가 기다릴게."\n\n반지는 끝까지 형 주머니에 있었다.\n나는 혼자 문을 나섰다. 알람은 아직 6시 50분이다.'},
   mg_good:{t:'{mg.s} · 시끄러운 사랑',x:'"야 우리 첫날 단톡에서 싸운 거 기억나?"\n\n차에 타자마자 {mg.s|이가} 떠들기 시작했다.\n울다가 웃다가, 휴지 한 통을 다 썼다.\n\n조용한 걸 좋아했던 사람은 이 시끄러움을 못 견뎠다는데,\n나는 이 시끄러움이 좋았다.'},
-  mg_bad:{t:'{mg.s} · 아무도',x:'{mg.s}는 아무도 고르지 않았다.\n\n"미안. 너 좋아. 진짜로. 근데 아직 나 정리가 안 됐어."\n{hj.s} 씨에게도 가지 않았다.\n\n마지막 날 밤, 화장실 앞에 휴지를 한 통 두고 나왔다.'},
+  mg_bad:{t:'{mg.s} · 아무도',x:'{mg.s|은는} 아무도 고르지 않았다.\n\n"미안. 너 좋아. 진짜로. 근데 아직 나 정리가 안 됐어."\n{hj.s} 씨에게도 가지 않았다.\n\n마지막 날 밤, 화장실 앞에 휴지를 한 통 두고 나왔다.'},
   tr_good:{t:'환승 · 새로운 사람',x:'{p.s|과} 같이 문을 나섰다.\n\n뒤에서 누군가 나를 보는 게 느껴졌지만 돌아보지 않았다.\n7년은 7년대로 두기로 했다.\n\n휴대폰을 켜고, 6시 50분 알람을 지웠다.'},
   tr_bad:{t:'환승 · 혼자',x:'{p.s|은는} 다른 선택을 했다.\n\n이상하게 서운하지 않았다.\n모두가 누군가와 나가는 동안, 나는 혼자 캐리어를 끌었다.\n\n처음으로, 누구의 무엇도 아닌 채로.'},
 };

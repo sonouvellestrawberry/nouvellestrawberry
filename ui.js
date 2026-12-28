@@ -20,7 +20,7 @@ screenEl.addEventListener('click',e=>{
     case 'unlock': unlock(()=>go({screen:'home'},'fadein')); break;
     case 'lnotif': unlock(()=>openFromNotif(d.k)); break;
     case 'home': if(V.screen==='lock') unlock(()=>go({screen:'home'},'fadein')); else { TYPE=null; go({screen:'home'},'fadein'); } break;
-    case 'open': { const o=originOf(b.querySelector('.icon')||b); V={screen:'app',app:d.k,origin:o,anim:'zoom'}; if(d.k==='talk') V.tab='chats'; render(); break; }
+    case 'open': { if(d.k==='sms'){S.smsSeenDay=S.day;save();} const o=originOf(b.querySelector('.icon')||b); V={screen:'app',app:d.k,origin:o,anim:'zoom'}; if(d.k==='talk') V.tab='chats'; render(); break; }
     case 'toast': toast(d.t); break;
     /* 톡 */
     case 'ttab': go({screen:'app',app:'talk',tab:d.k}); break;
@@ -52,7 +52,7 @@ screenEl.addEventListener('click',e=>{
     case 'phoneBack': go({screen:'app',app:'phone',tab:V.tab||'contacts'},'pop'); break;
     case 'photoMsg': go({screen:'app',app:'photos',sub:'v:'+d.p,items:[d.p],idx:0,fromChat:V.chat},'fadein'); break;
     case 'letter': go({screen:'app',app:'letter',sub:d.l,chatBack:V.chat},'push'); break;
-    case 'letterBack': go({screen:'app',app:'talk',chat:V.chatBack||'pd'},'pop'); break;
+    case 'letterBack': if(V.sub==='video'){ S.flags.videoSeen=true; save(); } go({screen:'app',app:'talk',chat:V.chatBack||'pd'},'pop'); break;
     case 'letterEnd': localSheet({inner:true,cap:'편지를 다 읽었다',q:'세상에서 제일 사랑하는 사람입니다…\n…라고, 했다.',o:[
       {l:'…건조하네. 피식 웃는다',do:()=>{S.flags.letterDone=true;S.flags.dry=true;}},
       {l:'처음부터 끝까지 다시 읽는다',do:()=>{S.flags.letterDone=true;S.flags.reread=true;S.st.dist+=1;addClue('reread');}},
@@ -77,7 +77,7 @@ screenEl.addEventListener('click',e=>{
     case 'ver': V.ver=true; addClue('memo'); render(); break;
     case 'lyric': typeLyric(+d.i); break;
     /* 전화 */
-    case 'ptab': go({screen:'app',app:'phone',tab:d.k}); break;
+    case 'ptab': if(d.k==='vm'){S.flags.vmSeen=true;save();} go({screen:'app',app:'phone',tab:d.k}); break;
     case 'call': if(d.k==='ex'&&d.m) localSheet({inner:true,cap:'5월 9일 오전 2:13',q:'헤어진 다음 날 새벽.\n세 번 울렸다. 세 번 다 안 받았다.',o:[{l:'…',do:()=>addClue('calls')}]}); else toast('촬영 중에는 전화할 수 없어요'); break;
     case 'rename': S.exName=d.n; if(d.n==='{ex}') S.st.dist-=1; save(); render(); break;
     case 'favEx': S.exFav=!S.exFav; if(!S.exFav) S.st.dist-=1; else S.st.dist+=1; save(); render(); break;
@@ -103,7 +103,7 @@ screenEl.addEventListener('click',e=>{
     case 'igMenuBack': V.igSub='menu'; render(); break;
     case 'igMenu': V.igSub='menu'; V.anim='push'; render(); break;
     case 'igBlocked': if(igAcct()==='priv'){ V.igSub='blocked'; V.anim='push'; render(); } else toast('차단한 계정이 없어요'); break;
-    case 'igActivity': V.igSub='activity'; V.anim='push'; render(); break;
+    case 'igActivity': S.igActSeenDay=S.day; save(); V.igSub='activity'; V.anim='push'; render(); break;
     case 'igUnblock': localSheet({inner:true,cap:IG.ex+' 차단 해제',q:'풀면, 형이 이 계정을 다시 볼 수 있다.\n우리 사진들. 그리고 "."까지.',o:[
       {l:'차단을 푼다',do:()=>{S.flags.igUnblocked=true;S.st.dist+=2;toast('차단 해제됨');}},
       {l:'그대로 둔다',silent:true,do:()=>{S.flags.igKeptBlock=true;}}]}); break;
@@ -137,14 +137,14 @@ function typeLyric(i){
       if(line.includes('울었')||line.includes('운 ')||line.includes('운 날')) S.st.dist+=1;
       if(n.lines.length===2){ S.flags.memoDone=true; if(i===2) S.st.sway+=1; }
       if(n.lines.length===4){ S.flags.songDone=true; if(i===0) S.st.dist+=1; }
-      save(); render(); },450); } },65);
+      save(); render(); },300); } },40);
 }
 $('#island').addEventListener('click',()=>{ lastAct=Date.now(); if($('#island').classList.contains('wide')) hideHint(); else showHint(); });
 $('#banner').addEventListener('click',()=>{ const k=$('#banner').dataset.k; $('#banner').classList.remove('on'); openFromNotif(k); });
 function openFromNotif(k){
   TYPE=null;
-  if(k==='sms') go({screen:'app',app:'sms'},'push');
-  else if(k==='mem'){ S.flags.memNotif=true; go({screen:'app',app:'photos',sub:'us'},'push'); }
+  if(k==='sms'){ S.smsSeenDay=S.day; go({screen:'app',app:'sms'},'push'); }
+  else if(k==='mem'){ playMemory(S.day); }
   else if(CHATS[k]) go({screen:'app',app:'talk',chat:k,tab:'chats'},'push');
   else go({screen:'home'});
 }
@@ -189,6 +189,8 @@ screenEl.addEventListener('scroll',e=>{ const t=e.target; if(!t.classList||!t.cl
 function fit(){
   const W=393,H=852; const mob=innerWidth<=500;
   document.body.classList.toggle('mob',mob);
+  document.body.classList.toggle('short',mob&&innerHeight<780);
+  document.body.classList.toggle('tiny',mob&&innerHeight<700);
   if(mob){ screenEl.style.transform=''; return; }
   const sc=Math.min(1,(innerHeight-24)/H,(innerWidth-24)/W);
   screenEl.style.transform=`translate(-50%,-50%) scale(${sc})`;
