@@ -80,14 +80,16 @@ function avatar(k,cls='av',style=''){
 }
 
 /* ===================== 상태 / 저장 ===================== */
-var KEY='hslog_saves_v2';
+var KEY='hslog_saves_v3';
+/* 진행 속도: 숫자가 작을수록 빨라져 */
+var PACE={msg:.75,away:.3,gap:.55,maxMsg:1700};
 function loadAll(){ try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}} }
 function saveAll(o){ try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){} }
 var SAVES=loadAll();
 var S=null;
 function save(){ if(!S) return; S.savedAt=Date.now(); SAVES[S.name]=S; saveAll(SAVES); }
 function freshState(name,pin){
-  const chats=JSON.parse(JSON.stringify(HISTORY)); chats.dy={msgs:[]}; let mid=1, t=1;
+  const chats=JSON.parse(JSON.stringify(HISTORY)); chats.dy={msgs:[]}; chats.xchat={msgs:[]}; let mid=1, t=1;
   for(const k of ['ec','sis','ex','pd']) chats[k].lastAt=t++;
   for(const k in chats){ chats[k].unread=0; chats[k].msgs.forEach(m=>{ m.id=mid++; if(m.x) m.x=T(m.x); }); }
   return {name,pin,day:1,time:8*60+40,battery:82,focus:false,mid,
@@ -100,6 +102,7 @@ var CHATS = {
   pd:{t:()=>T('{pd}'),k:'pd'},
   house:{t:()=>T('{pd.s} · 하우스'),k:'house',group:true,get n(){return S&&S.day>=4?9:8;}},
   dy:{t:()=>T('{dy}'),k:'dy'},
+  xchat:{t:()=>'X 채팅룸',k:'pd',anon:true},
   mg:{t:()=>T('{mg}'),k:'mg'}, hj:{t:()=>T('{hj}'),k:'hj'}, js:{t:()=>T('{js}'),k:'js'}, so:{t:()=>T('{so}'),k:'so'},
   ex:{t:()=>T(S.exName),k:'ex'},
   sis:{t:()=>T('{sis}'),k:'sis',outside:true}, ec:{t:()=>T('{ec}'),k:'ec',outside:true},
@@ -129,7 +132,7 @@ async function exec(st,tid){
   if(st.label!==undefined) return;
   if(st.time!==undefined){ S.time=st.time; return; }
   if(st.start){ startThread(st.start); return; }
-  if(st.sleep){ await sleep(st.sleep); return; }
+  if(st.sleep){ await sleep(Math.min(st.sleep,1600)*PACE.gap); return; }
   if(st.do){ st.do(); render(); return; }
   if(st.if && st.go){ return st.if()?LABELS[tid][st.go]:undefined; }
   if(st.if && !st.if()) return;
@@ -137,9 +140,9 @@ async function exec(st,tid){
   if(st.sys){ deliver(st.sys[0],{sys:T(st.sys[1])}); return; }
   if(st.msg){
     const [chat,from,text,extra={}]=st.msg;
-    const d = st.quick?300:(st.d ?? Math.min(2600,Math.max(800,500+(text||'').length*55)));
+    const d = st.quick?200:Math.min(PACE.maxMsg,(st.d ?? Math.max(600,450+(text||'').length*32)))*PACE.msg;
     if(extra.d && !S.chats[chat].msgs.some(m=>m.d===extra.d)) deliver(chat,{d:extra.d});
-    if(isViewing(chat)){ typingIn={chat,who:from}; render(); await sleep(d); typingIn=null; } else await sleep(d*.7);
+    if(isViewing(chat)){ typingIn={chat,who:from}; render(); await sleep(d); typingIn=null; } else await sleep(d*PACE.away);
     const m={f:from,x:T(text),tm:fmtK(S.time)}; if(extra.kind){m.kind=extra.kind;m.data=extra.data;} if(extra.key) m.key=extra.key;
     deliver(chat,m); return;
   }
@@ -148,7 +151,8 @@ async function exec(st,tid){
     S.pend[st.choice]={tid,i:S.threads[tid].i,dl:prev&&prev.tid===tid&&prev.i===S.threads[tid].i?prev.dl:(st.timeout?Date.now()+st.timeout*1000:null)};
     save(); render(); return 'pause';
   }
-  if(st.sheet){ S.pend._sheet={tid,i:S.threads[tid].i}; save(); render(); return 'pause'; }
+  if(st.scene!==undefined){ S.scene=st.scene?Object.assign({},st.scene,{start:Date.now()}):null; save(); render(); return; }
+  if(st.sheet){ if(st.sheet.if&&!st.sheet.if()) return; S.pend._sheet={tid,i:S.threads[tid].i}; save(); render(); return 'pause'; }
   if(st.wait){
     S.waitHint=st.hint||null; const g=GEN;
     await new Promise(res=>{ const iv=setInterval(()=>{ if(!S||S.ended||g!==GEN){clearInterval(iv);return;} if(st.wait()){clearInterval(iv);res();} },400); });
@@ -181,7 +185,7 @@ function countDown(m){
     if(!S||g!==GEN){clearInterval(iv);return;}
     const floor=S.flags.holdOne?1:0;
     if(m.rc>floor){ m.rc--; render(); } else if(!S.flags.holdOne) clearInterval(iv);
-  },900);
+  },450);
 }
 function markGroupRead(){ S.chats.house.msgs.forEach(x=>{ if(x.f==='me') x.rc=0; }); render(); }
 function closeOutside(){ for(const k in CHATS){ if(CHATS[k].outside&&S.pend[k]){ const th=S.threads[S.pend[k].tid]; th.status='done'; th.i=1e9; delete S.pend[k]; } } }
@@ -219,7 +223,7 @@ function npcSms(){
 function animatePoll(){
   const P=S.poll.dinner; P.votes={kimchi:[],pasta:[],pork:[]}; P.votes[P.me].push('me');
   [['so','kimchi'],['js','kimchi'],['ex','pasta'],['mg','pork'],['ca','kimchi'],['cb','pork'],['hj','kimchi']].forEach(([w,v],i)=>{
-    const g=GEN; setTimeout(()=>{ if(g!==GEN) return; P.votes[v].push(w); save(); render(); },700*(i+1)); });
+    const g=GEN; setTimeout(()=>{ if(g!==GEN) return; P.votes[v].push(w); save(); render(); },300*(i+1)); });
 }
 
 /* ===================== 렌더 ===================== */
@@ -319,7 +323,7 @@ function bootGame(fresh){
   GEN++; running={}; typingIn=null; TYPE=null; LOCAL_SHEET=null;
   V={screen:'lock'}; lastAct=Date.now();
   if(fresh){ S.threads={}; startThread('main'); }
-  else { if(!S.flags.holdOne) S.chats.house.msgs.forEach(x=>{ if(x.f==='me') x.rc=0; }); for(const t in S.threads){ if(S.threads[t].status==='run') runThread(t); } }
+  else { if(!S.chats.xchat) S.chats.xchat={msgs:[]}; if(!S.chats.dy) S.chats.dy={msgs:[]}; if(!S.flags.holdOne) S.chats.house.msgs.forEach(x=>{ if(x.f==='me') x.rc=0; }); for(const t in S.threads){ if(S.threads[t].status==='run') runThread(t); } }
   render();
 }
 
@@ -328,7 +332,7 @@ function notifList(){
   const out=[];
   for(const k in S.chats){ const c=S.chats[k]; if(c.unread>0){ const last=[...c.msgs].reverse().find(m=>m.f&&m.f!=='me'); if(last) out.push({k,app:'talk',title:CHATS[k].t(),x:(k==='house'?CAST[last.f].s+': ':'')+msgPreview(last),tm:last.tm,n:c.unread,at:c.lastAt||0}); } }
   if(S.sms.inbox.some(m=>!m.read)) out.push({k:'sms',app:'sms',title:'발신자 정보 없음',x:'새 문자 '+S.sms.inbox.filter(m=>!m.read).length+'통',tm:'지금',at:Date.now()});
-  if(!S.flags.memNotif) out.push({k:'mem',app:'photos',title:'추억',x:'우리의 여름 · 2023',tm:'어제',at:0});
+  if(window.MEMORIES&&MEMORIES[S.day]&&!(S.memSeen||{})[S.day]) out.push({k:'mem',app:'photos',title:'추억',x:MEMORIES[S.day].title,tm:'지금',at:1});
   return out.sort((a,b)=>b.at-a.at);
 }
 function vLock(){
@@ -347,7 +351,7 @@ function msgPreview(m){ if(m.kind==='info') return '출연자 정보 공개'; if
 /* ---------- 홈 ---------- */
 function talkUnread(){ let n=0; for(const k in S.chats){ if(CHATS[k].outside&&S.focus) continue; n+=S.chats[k].unread||0; } return n; }
 function vHome(){
-  const badge={talk:talkUnread(),sms:S.sms.inbox.filter(m=>!m.read).length+(S.flags.smsOpen&&!S.sms.sent?1:0)};
+  const badge={talk:talkUnread(),sms:S.sms.inbox.filter(m=>!m.read).length+(S.flags.smsOpen&&!S.sms.sent&&S.smsSeenDay!==S.day?1:0)};
   const one=k=>`<button class="app" data-a="open" data-k="${k}">${appIcon(k)}${badge[k]?`<span class="badge" style="position:absolute;top:-6px;right:0">${badge[k]}</span>`:''}${APPS[k].l}</button>`;
   const grid=['photos','notes','insta','camera','clock','music','maps','voice','settings'];
   const ev=S.day>1?[`하우스 생활 ${S.day}일차`,S.day===7?'최종 선택':'오늘']:S.flags.inHouse?['하우스 생활 1일차','오늘']:[SHOW.name+' 입소','오전 10:30'];
@@ -455,14 +459,15 @@ function vChat(k){
     const showTime=!next||next.f!==m.f||next.tm!==m.tm||next.d||next.sys;
     let inner;
     if(m.kind==='photo') inner=`<div class="card" data-a="photoMsg" data-p="${m.data}"><div class="ph" style="background-image:url('${photoSrc(m.data)}')"></div></div>`;
-    else if(m.kind==='letter') inner=`<div class="letter-card" data-a="letter" data-l="${m.data}"><b>${m.data==='mine'?'X 소개서 (제출본).pdf':'X 소개서.pdf'}</b><span>${m.data==='mine'?'유효기간: ~ 2026. 8. 21.':'열람 가능: '+esc(CAST.me.s)+'님만'}</span></div>`;
+    else if(m.kind==='letter') inner=`<div class="letter-card" data-a="letter" data-l="${m.data}"><b>${m.data==='video'?'영상편지.mp4 · 0:52':m.data==='mine'?'X 소개서 (제출본).pdf':'X 소개서.pdf'}</b><span>${m.data==='video'?'보낸 사람: '+esc(CAST.ex.n):m.data==='mine'?'제출한 사본':'열람 가능: '+esc(CAST.me.s)+'님만'}</span></div>`;
     else if(m.kind==='poll') inner=pollCard();
     else if(m.kind==='info') inner=infoCard();
     else if(m.del) inner=`<div class="bub del" data-a="delmsg">삭제된 메시지입니다.</div>`;
     else inner=`<div class="bub" data-mid="${m.id}">${esc(m.x)}${m.rx&&Object.keys(m.rx).length?`<span class="rxs">${Object.values(m.rx).join('')}${Object.keys(m.rx).length>1?' '+Object.keys(m.rx).length:''}</span>`:''}</div>`;
     const rc = me && m.rc>0 ? `<span class="rc" data-a="rc">${m.rc}</span>`:'';
     const hasrx=m.rx&&Object.keys(m.rx).length;
-    html+=`<div class="mrow ${me?'me':''} ${first?'first':'cont'} ${hasrx?'hasrx':''}">${!me?(first?`<div data-a="openProf" data-k="${m.f}">${avatar(m.f)}</div>`:'<div class="sp"></div>'):''}<div class="mcol">${!me&&first?`<div class="who">${esc(m.f==='ex'?T(S.exName):(CAST[m.f]?CAST[m.f].n:''))}</div>`:''}<div class="bwrap">${inner}<div class="meta2">${rc}${showTime?`<span>${esc(m.tm||'')}</span>`:''}</div></div></div></div>`;
+    const anonM=meta.anon&&m.f!=='pd';
+    html+=`<div class="mrow ${me?'me':''} ${first?'first':'cont'} ${hasrx?'hasrx':''}">${!me?(first?(anonM?'<div class="av" style="background:#2c2c2e">?</div>':`<div data-a="openProf" data-k="${m.f}">${avatar(m.f)}</div>`):'<div class="sp"></div>'):''}<div class="mcol">${!me&&first?`<div class="who">${anonM?'익명':esc(m.f==='ex'?T(S.exName):(CAST[m.f]?CAST[m.f].n:''))}</div>`:''}<div class="bwrap">${inner}<div class="meta2">${rc}${showTime?`<span>${esc(m.tm||'')}</span>`:''}</div></div></div></div>`;
   });
   const tw = (typingIn&&typingIn.chat===k)?typingIn.who:(k==='ex'&&S.flags.exTypingNow?'ex':null);
   if(tw) html+=`<div class="mrow first">${avatar(tw)}<div class="mcol"><div class="who">${esc(CAST[tw].n)}</div><div class="bub typing"><i></i><i></i><i></i></div></div></div>`;
@@ -502,7 +507,7 @@ function keyboard(){
 var typeTimer=null;
 function startType(chat,i,full){
   TYPE={chat,i,full,n:0}; render(); clearInterval(typeTimer);
-  typeTimer=setInterval(()=>{ if(!TYPE){clearInterval(typeTimer);return;} TYPE.n=Math.min(TYPE.full.length,TYPE.n+1); paintType(); if(TYPE.n>=TYPE.full.length) clearInterval(typeTimer); },38);
+  typeTimer=setInterval(()=>{ if(!TYPE){clearInterval(typeTimer);return;} TYPE.n=Math.min(TYPE.full.length,TYPE.n+2); paintType(); if(TYPE.n>=TYPE.full.length) clearInterval(typeTimer); },38);
 }
 function paintType(){
   const f=$('#tf'); if(!f||!TYPE) return; f.innerHTML=esc(TYPE.full.slice(0,TYPE.n))+'<span class="caret"></span>';
@@ -602,7 +607,7 @@ var PCAP={
   sleep:['7월 17일 · 삭제됨','잠든 {ex.s}. 헤어지기 전 사진. 지운 게 3주 전.'],group:['오늘 오후 2:10','사람을 눌러봐요'],
 };
 function albumItems(a){ if(a==='shots') return ['shot1','r6','r8']; if(a==='us') return ALBUM_US.map(x=>x[0]); if(a==='recent') return RECENT; if(a==='house') return S.flags.groupPosted?['group']:[]; if(a==='trash') return (S.flags.restored?[]:['sleep']).concat(S.album==='deleted'?ALBUM_US.map(x=>x[0]):[]); if(a==='fav') return Object.keys(S.fav).filter(k=>S.fav[k]); return []; }
-function capOf(k){ const u=ALBUM_US.find(a=>a[0]===k); return u?[u[1],u[2]]:(PCAP[k]||['','']); }
+function capOf(k){ const u=ALBUM_US.find(a=>a[0]===k); return u?[u[1],u[2]]:(PCAP[k]||(window.PCAP_EXTRA&&PCAP_EXTRA[k])||['','']); }
 function vPhotos(){
   const sub=V.sub||'';
   if(sub.startsWith('v:')) return vViewer(sub.slice(2));
@@ -736,7 +741,7 @@ function vPhone(){
   }
   const tabs=[['fav','즐겨찾기',ic.star],['recent','최근 기록',ic.clockG],['contacts','연락처',ic.personF],['keypad','키패드',ic.grid],['vm','음성 사서함',ic.vm]];
   return `<div class="view">${tab==='keypad'?'<div style="height:50px"></div>':navBar(title,'home',{big:true})}<div class="scrl"><div class="in">${body}</div></div>
-    <div class="tabbar">${tabs.map(([k,l,g])=>`<button class="${tab===k?'on':''}" data-a="ptab" data-k="${k}">${g}<span>${l}</span>${k==='vm'?'<span class="badge" style="position:absolute;margin:-4px 0 0 24px;height:17px;min-width:17px;font-size:11px">1</span>':''}</button>`).join('')}</div>
+    <div class="tabbar">${tabs.map(([k,l,g])=>`<button class="${tab===k?'on':''}" data-a="ptab" data-k="${k}">${g}<span>${l}</span>${k==='vm'&&!S.flags.vmSeen?'<span class="badge" style="position:absolute;margin:-4px 0 0 24px;height:17px;min-width:17px;font-size:11px">1</span>':''}</button>`).join('')}</div>
   </div>`;
 }
 function vContactEx(){
@@ -842,7 +847,7 @@ function vSettings(){
 /* ---------- 편지 ---------- */
 function vLetter(){
   const L=LETTERS[V.sub]; const theirs=V.sub==='theirs';
-  const body=L.body.map((p,i)=>{ const t=esc(T(p)); return (theirs&&i===L.body.length-1&&S.flags.reread)?`<span class="hl">${t}</span>`:t; }).join('\n\n');
+  const body=(typeof L.body==='function'?L.body():L.body).map((p,i)=>{ const t=esc(T(p)); return (theirs&&i===L.body.length-1&&S.flags.reread)?`<span class="hl">${t}</span>`:t; }).join('\n\n');
   return `<div class="view">
     <div class="paper scrl"><div class="in"><h3>${esc(T(L.title))}</h3>${body}
       ${theirs&&!S.flags.letterDone?`<div class="end"><button class="opt" data-a="letterEnd" style="width:100%;text-align:center">다 읽었다</button></div>`:''}</div>
@@ -853,13 +858,34 @@ function vLetter(){
 
 /* ---------- 시트 / 알럿 / 토스트 / 배너 / 공감 ---------- */
 var LOCAL_SHEET=null;
+function renderScene(){
+  let el=$('#scene'); const sc=S&&S.scene;
+  if(!sc){ if(el) el.remove(); return false; }
+  const p=S.pend._sheet; const st=p?SCRIPT[p.tid][p.i].sheet:null;
+  const sig='SC'+sc.title+sc.place+(sc.who||'')+(p?p.tid+p.i:'wait');
+  if(el&&el.dataset.sig===sig) return true;
+  const fresh=!el; if(!el){ el=document.createElement('div'); el.id='scene'; $('#screen').appendChild(el); }
+  el.dataset.sig=sig;
+  const who=sc.who&&CAST[sc.who];
+  el.innerHTML=`<div class="bg" style="background-image:url('${photoSrc(sc.place)}')"></div><div class="shade"></div>
+    <div class="top"><div class="pl">${esc(PLACE_NAME[sc.place]||'')}</div><div class="tt">${esc(T(sc.title))}</div><div class="tm" id="sceneTm">${sceneClock()}</div></div>
+    ${who?`<div class="who">${avatar(sc.who,'av c','width:104px;height:104px;font-size:40px;box-shadow:0 0 0 4px rgba(255,255,255,.25)')}<b>${esc(sc.who==='ex'?CAST.ex.s:who.n)}</b><span>${sc.down?'둘만의 대화':'데이트 중'}</span></div>`:''}
+    <div class="box">${st?`${st.cap?`<small>${esc(T(st.cap))}</small>`:''}<p>${esc(T(typeof st.q==='function'?st.q():st.q))}</p>`:'<p class="dots"><i></i><i></i><i></i></p>'}</div>
+    <div class="opts">${st?st.o.map((o,i)=>(o.if&&!o.if())?'':`<button class="sop ${o.silent?'ghost':''}" data-a="sheet" data-i="${i}">${esc(T(o.l))}</button>`).join(''):''}</div>`;
+  if(fresh) el.classList.add('in');
+  return true;
+}
+function sceneClock(){ const sc=S&&S.scene; if(!sc) return ''; const e=Math.floor((Date.now()-sc.start)/1000)*4; let t=sc.down?Math.max(60,sc.down*60-e):e; const m=Math.floor(t/60), x=t%60; return (sc.down?'남은 시간 ':'')+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0'); }
+setInterval(()=>{ const t=document.getElementById('sceneTm'); if(t) t.textContent=sceneClock(); },1000);
+var PLACE_NAME={pl_raon:'라온',pl_fish:'바닷가 횟집',pl_roof:'루프탑 바',pl_bunsik:'동네 분식',pl_sea:'강릉 바다',pl_living:'하우스 거실',pl_yard:'하우스 마당',pl_cafe:'동네 카페',xroom:'추억 공간'};
 function renderSheet(){
+  if(renderScene()){ const o=$('#sheet'); if(o) o.remove(); return; }
   let el=$('#sheet'); const p=S&&S.pend._sheet;
   if(!p&&!LOCAL_SHEET){ if(el) el.remove(); return; }
   const st=LOCAL_SHEET||SCRIPT[p.tid][p.i].sheet;
   const sig=LOCAL_SHEET?('L'+LOCAL_SHEET.q):('P'+p.tid+p.i); if(el&&el.dataset.sig===sig) return; if(el) el.remove();
   const d=document.createElement('div'); d.id='sheet'; d.dataset.sig=sig;
-  d.innerHTML=`<div class="sh"><div class="q ${st.inner?'inner':''}">${st.cap?`<small>${esc(T(st.cap))}</small>`:''}${esc(T(st.q))}</div><div class="opts">${st.o.map((o,i)=>(o.if&&!o.if())?'':`<button class="opt ${o.silent?'ghost':''}" data-a="${LOCAL_SHEET?'lsheet':'sheet'}" data-i="${i}">${esc(T(o.l))}</button>`).join('')}</div></div>`;
+  d.innerHTML=`<div class="sh"><div class="q ${st.inner?'inner':''}">${st.cap?`<small>${esc(T(st.cap))}</small>`:''}${esc(T(typeof st.q==='function'?st.q():st.q))}</div><div class="opts">${st.o.map((o,i)=>(o.if&&!o.if())?'':`<button class="opt ${o.silent?'ghost':''}" data-a="${LOCAL_SHEET?'lsheet':'sheet'}" data-i="${i}">${esc(T(o.l))}</button>`).join('')}</div></div>`;
   $('#screen').appendChild(d);
 }
 function localSheet(o){ LOCAL_SHEET=o; renderSheet(); }
@@ -879,7 +905,7 @@ function notifyRaw(k,title,x,tm){
   if(!S||V.screen==='lock'||V.screen==='setup'||V.screen==='pin'){ return; }
   const b=$('#banner');
   const isChat=CHATS[k]&&k!=='house'&&k!=='pd';
-  b.innerHTML=`<div class="a">${isChat?avatar(CHATS[k].k,'av','width:38px;height:38px;border-radius:10px;font-size:15px'):miniIcon(k==='sms'?'sms':'talk')}</div><div class="m"><b>${esc(title)}<span>${esc(tm)}</span></b><div>${esc(x)}</div></div>`;
+  b.innerHTML=`<div class="a">${isChat?avatar(CHATS[k].k,'av','width:38px;height:38px;border-radius:10px;font-size:15px'):miniIcon(k==='sms'?'sms':k==='mem'?'photos':k==='insta'?'insta':'talk')}</div><div class="m"><b>${esc(title)}<span>${esc(tm)}</span></b><div>${esc(x)}</div></div>`;
   b.dataset.k=k; b.classList.add('on'); clearTimeout(bannerT); bannerT=setTimeout(()=>b.classList.remove('on'),3400);
 }
 function openCtx(bub){
@@ -910,6 +936,7 @@ function computeHint(){
   for(const k in S.pend){ if(k==='_sheet'||(CHATS[k].outside&&S.focus)) continue; return T(`${CHATS[k].t()} 대화방에서 답장을 기다려요.`); }
   if(talkUnread()) return '톡에 안 읽은 메시지가 있어요.';
   if(S.sms.inbox.some(m=>!m.read)) return '메시지 앱에 문자가 왔어요.';
+  if(window.MEMORIES&&MEMORIES[S.day]&&!(S.memSeen||{})[S.day]&&Math.random()<.5) return '사진 앱에서 오늘의 추억 알림이 와 있어요. 잠금화면 알림을 눌러봐요.';
   if(S.waitHint){ const key=S.waitHint[0]; hintSeen[key]=(hintSeen[key]||0)+1; return T(S.waitHint[Math.min(S.waitHint.length-1,hintSeen[key]-1)]); }
   const miss=Object.keys(CLUES).filter(k=>!S.clues[k]&&CLUES[k].h&&clueAvailable(k));
   if(miss.length) return '혹시… '+T(CLUES[miss[Math.floor(Math.random()*miss.length)]].h);
@@ -943,7 +970,7 @@ setInterval(()=>{ if(!S||S.ended||V.screen==='setup'||V.screen==='pin') return; 
 /* ===================== 하루 끝 ===================== */
 function endDay(){
   S.ended=true; save(); V={screen:'lock'}; render();
-  setTimeout(()=>openTw(false),1600);
+  setTimeout(()=>openTw(false),900);
 }
 function nextDay(){
   if(S.day>=7) return;
