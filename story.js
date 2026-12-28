@@ -253,7 +253,7 @@ window.SCRIPT = {
     {msg:['mg','mg','소파 끝에 왜 그렇게 붙어 앉아요 ㅋㅋ 떨어질 것 같던데']},
     {choice:'mg',timeout:45,onTimeout:2,o:[
       {l:'자리가 거기밖에 없었어요',fx:{mg:1}},
-      {l:'{mg.s} 씨가 다리 쩍 벌리고 앉아서요',fx:{mg:2,banter2:true}},
+      {l:'{mg.s} 씨가 너무 부담스럽게 쳐다봐서요',fx:{mg:2,banter2:true}},
       {l:'읽고 답하지 않기',silent:true,fx:{mg:-1,mgRead:true},go:'ignored'},
     ]},
     {msg:['mg','mg','ㅋㅋㅋㅋㅋ 그건 인정']},{go:'q2'},
@@ -432,7 +432,7 @@ window.LYRICS = {
     l2c:'Sorry 미안 싹싹 빌어도'},
 };
 /* 6일차에 2절을 끝낼 때 쓰는 줄 */
-LYRICS['Dear. My Darling'].l3=['I'll never love you again','애쓰진 않을게요','I'll never love you again'];
+LYRICS['Dear. My Darling'].l3=["I\'ll never love you again",'애쓰진 않을게요',"I'll never love you again"];
 LYRICS['Dear. My Darling'].l4=['훑고 버려줘, baby, oh','그대는 행복해요','My darling, you'];
 LYRICS['장난쳐'].l3=['나도 이제 새로운 사람이','생겼고, 아주 좋아 이 설렘이','네 눈에 박힌 하트, 딱 봐도 커플이야'];
 LYRICS['장난쳐'].l4=['잠깐만, 이건 좀 반칙 (no way)','거짓 적선이라도 줘','나 없이도, good day, 장난쳐?'];
