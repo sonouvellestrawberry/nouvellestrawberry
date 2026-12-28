@@ -18,6 +18,7 @@ var twIc={
 function fmtN(n){ if(n>=10000) return (n/10000).toFixed(n>=100000?0:1).replace(/\.0$/,'')+'만'; if(n>=1000) return n.toLocaleString(); return String(n); }
 
 /* ---- 방송 캡처 이미지 ---- */
+function twPhoto(o){ if(!o.pk) return; for(const k of [].concat(o.pk)){ const p=ASSETS.photos[k]; if(p){ o.media=p; return; } } }
 function capSVG(o){
   const scenes={
     sofa:`<rect width="640" height="360" fill="url(#bg)"/><rect x="60" y="210" width="520" height="90" rx="20" fill="#8a6b55"/><rect x="60" y="170" width="520" height="60" rx="20" fill="#9c7a62"/>${[150,250,360,470].map((x,i)=>`<ellipse cx="${x}" cy="210" rx="40" ry="56" fill="${['#7b6cf6','#e0794f','#3c6e8f','#e0a93b'][i]}" opacity=".85"/><circle cx="${x}" cy="135" r="30" fill="#e8c2a0"/><path d="M${x-30} 130q30-42 60 0q-8-24-30-26q-22 2-30 26" fill="#2b211c"/>`).join('')}`,
@@ -62,16 +63,16 @@ function tweets(){
   if(S.day>1) return tweetsDay(S.day).concat(emoTweets(S.day));
   const st=S.st,f=S.flags,c=S.clues,rx=S.rxDone;
   const L=[];
-  const add=(cond,o)=>{ if(cond){ o.id=o.h+L.length; o.x=T(o.x); if(o.quote) o.quote.x=T(o.quote.x); L.push(o);} };
+  const add=(cond,o)=>{ if(cond){ o.id=o.h+L.length; o.x=T(o.x); twPhoto(o); if(o.quote) o.quote.x=T(o.quote.x); L.push(o);} };
   const off={u:SHOW.name+' 공식',h:'hwanseunglog_tv',vf:true,av:'#ff5c8a'};
   add(1,{...off,pin:true,t:'1시간',x:'📩 첫날 밤, 문자는 누구에게 향했을까\n오늘 밤 11시 본방송\n{tag}',l:21400,r:5300,v:880000,rp:1900,media:smsSVG()});
   add(c.cried,{u:'눈물버튼',h:'tearbtn_',t:'12분',x:'이 한 줄에 무너짐…\n{ex.s} X 누구야 진짜 누가 저렇게 만든 거야',l:11240,r:2810,v:310000,rp:402,media:chatSVG([['ex','저는 좀 울었어요.',rx.exCried&&rx.exCried!=='😆'?rx.exCried:null]])});
-  add(1,{u:'{mg.s}지킴이',h:'mg_guard',t:'18분',x:'{mg.s} 소개서 읽고 화장실 들어가서 20분 동안 안 나옴ㅋㅋㅋㅋ\n단톡에서 다들 놀리는데 본인은 답장도 못 함',l:9870,r:2200,v:240000,rp:311,media:capSVG({tone:'door',sub:'(20분째 안 나오는 중)'})});
+  add(1,{pk:'tw_cry',u:'{mg.s}지킴이',h:'mg_guard',t:'18분',x:'{mg.s} 소개서 읽고 화장실 들어가서 20분 동안 안 나옴ㅋㅋㅋㅋ\n단톡에서 다들 놀리는데 본인은 답장도 못 함',l:9870,r:2200,v:240000,rp:311,media:capSVG({tone:'door',sub:'(20분째 안 나오는 중)'})});
   add(1,{u:'{hj.s}{mg.s} X설',h:'hjmg_x',t:'21분',x:'{hj.s} 이거 뭐임??? 처음 본 사람이 할 말 아니잖아\n\n{hj.s} {mg.s} X 확정',l:7720,r:1540,v:190000,rp:288,media:chatSVG([['hj','울 줄 알았어요.']])});
   add(1,{u:'추리반장',h:'detective_k',t:'25분',x:'{ex.s} 문자 "여름 감기 잘 걸리잖아요"\n\n이거 처음 본 사람이 아는 정보 아니잖아… 받은 사람 누군지 다들 알지?',l:15300,r:3900,v:402000,rp:620});
   add(rx.exCried&&rx.exCried!=='😆',{u:'과몰입러',h:'overimmerse',t:'9분',x:'{me.s} 방금 {ex.s} "울었어요"에 공감 누른 거 봤냐고!!!!!!\n아무도 반응 안 하고 넘어갔는데 {me.s}만',l:12880,r:3010,v:288000,rp:540});
   add(rx.exCried==='😆',{u:'독하다',h:'cold_uj',t:'9분',x:'{me.s}… {ex.s} "울었어요"에 웃음 공감 누름ㅋㅋㅋㅋ\n뭐야 둘이 무슨 사이야',l:6120,r:990,v:150000,rp:410});
-  add(f.banter1,{u:'오늘도과몰입',h:'immerse_daily',t:'31분',x:'첫마디부터 킹받게 하는 {me.s} 뭐임ㅋㅋㅋㅋㅋ',l:5410,r:880,v:120000,rp:90,media:capSVG({tone:'sofa',name:CAST.me.s,who:'me',sub:'"'+T('{mg.s}')+' 씨 그럼 말로 하세요 ㅋㅋ"',color:'#ffe14d'})});
+  add(f.banter1,{pk:'tw_banter',u:'오늘도과몰입',h:'immerse_daily',t:'31분',x:'첫마디부터 킹받게 하는 {me.s} 뭐임ㅋㅋㅋㅋㅋ',l:5410,r:880,v:120000,rp:90,media:capSVG({tone:'sofa',name:CAST.me.s,who:'me',sub:'"'+T('{mg.s}')+' 씨 그럼 말로 하세요 ㅋㅋ"',color:'#ffe14d'})});
   add(st.mg>=4,{u:'ㅇㅇ',h:'anon_1204',t:'33분',x:'{mg.s} {me.s} 티키타카 미쳤음 이거 X 아니면 내가 하차함',l:8902,r:1200,v:210000,rp:233,quote:{u:'환승요정',h:'hs_fairy',x:'근데 X끼리 저렇게 편하게 놀 수 있나? 너무 편해서 오히려 아닌 것 같기도'}});
   const P=pollPct(); const top=Object.entries(P).sort((a,b)=>b[1]-a[1]);
   add(1,{u:SHOW.name+' 투표방',h:'hs_poll',t:'40분',x:'{me.s} X 누구라고 봄?',l:3200,r:610,v:96000,rp:180,poll:top.map(([k,v])=>[CAST[k].s,v]),pollN:18204});
@@ -80,10 +81,10 @@ function tweets(){
   add(f.teaseMg,{u:'독한{me.s}',h:'tough_uj',t:'50분',x:'우는 사람한테 이러는 거 너무 웃김ㅋㅋㅋㅋㅋㅋ',l:4990,r:700,v:99000,rp:120,media:chatSVG([['me',T('{mg.s} 씨 문 앞에 휴지 더 갖다 놓을까요')]])});
   add(f.mgSoft,{u:'다정{me.s}',h:'soft_uj',t:'52분',x:'다들 {mg.s} 놀릴 때 {me.s}만 디엠으로 "괜찮아요?" 보낸 거 나만 설렘?',l:5320,r:801,v:110000,rp:140});
   add(f.mgRead,{u:'읽씹장인',h:'readignore',t:'55분',x:'{me.s} {mg.s} 디엠 읽씹ㅋㅋㅋ 스튜디오 다 소리지름 밀당 고수',l:2208,r:300,v:61000,rp:52});
-  add(f.reread,{u:'새벽세시',h:'am_3',t:'1시간',x:'{me.s} 소개서 받고 표정 하나도 안 변했는데\n마지막 장 다시 넘겨서 끝까지 읽는 거 보고 눈물남',l:6630,r:1500,v:160000,rp:200,media:capSVG({tone:'night',name:CAST.me.s,who:'me',sub:'(다시 처음으로)'})});
+  add(f.reread,{pk:'tw_reread',u:'새벽세시',h:'am_3',t:'1시간',x:'{me.s} 소개서 받고 표정 하나도 안 변했는데\n마지막 장 다시 넘겨서 끝까지 읽는 거 보고 눈물남',l:6630,r:1500,v:160000,rp:200,media:capSVG({tone:'night',name:CAST.me.s,who:'me',sub:'(다시 처음으로)'})});
   add(f.dry,{u:'ㅎㅎ',h:'smile_dot',t:'1시간',x:'{me.s} 소개서 읽고 피식 웃음ㅋㅋ X가 글 진짜 못 썼나봄',l:1704,r:120,v:41000,rp:66});
-  add(f.exSent,{u:'폰압수좀',h:'phone_no',t:'1시간',x:'{ex.s} 폰 보다가 갑자기 엎어놓는 장면 봤냐 누가 연락함?',l:2870,r:330,v:70000,rp:88});
-  add(f.dishes,{u:'설거지조',h:'dish_team',t:'1시간',x:'{me.s} {mg.s} 둘이 설거지하는데 거품 장난치는 거 카메라 세 대가 다 잡음ㅋㅋㅋ',l:4120,r:500,v:88000,rp:70,media:capSVG({tone:'table',sub:'(거품 전쟁 발발)'})});
+  add(f.exSent,{pk:'tw_phone',u:'폰압수좀',h:'phone_no',t:'1시간',x:'{ex.s} 폰 보다가 갑자기 엎어놓는 장면 봤냐 누가 연락함?',l:2870,r:330,v:70000,rp:88});
+  add(f.dishes,{pk:'tw_dish',u:'설거지조',h:'dish_team',t:'1시간',x:'{me.s} {mg.s} 둘이 설거지하는데 거품 장난치는 거 카메라 세 대가 다 잡음ㅋㅋㅋ',l:4120,r:500,v:88000,rp:70,media:capSVG({tone:'table',sub:'(거품 전쟁 발발)'})});
   add(f.jsBanter||st.js>=3,{u:'룸메즈',h:'roommates',t:'1시간',x:'{me.s} {js.s} 룸메 첫날부터 "벽돌 베개" 드립 치고 있음ㅋㅋㅋ 둘이 친구 케미 미쳤다',l:3900,r:610,v:80000,rp:95});
   add(1,{u:'메기기다림',h:'waiting_catfish',t:'1시간',x:'{ca.s} 첫 문자 {ex.s}한테 보낸 거 실화? 판 흔들린다',l:3402,r:620,v:76000,rp:110});
   add(st.so>=2,{u:'막내온탑',h:'sion_top',t:'1시간',x:'{so.s} "형이라고 불러도 되죠??" 너무 강아지',l:2501,r:330,v:51000,rp:40});
@@ -182,7 +183,7 @@ $('#tw').addEventListener('click',e=>{
 /* ---- 2일차 ~ 7일차 반응 ---- */
 function tweetsDay(d){
   const st=S.st,f=S.flags,c=S.clues; const L=[];
-  const add=(cond,o)=>{ if(cond){ o.id=o.h+d+'_'+L.length; o.x=T(o.x); if(o.quote) o.quote.x=T(o.quote.x); L.push(o);} };
+  const add=(cond,o)=>{ if(cond){ o.id=o.h+d+'_'+L.length; o.x=T(o.x); twPhoto(o); if(o.quote) o.quote.x=T(o.quote.x); L.push(o);} };
   const off={u:SHOW.name+' 공식',h:'hwanseunglog_tv',vf:true,av:'#ff5c8a'};
   const P=pollPct(); const top=Object.entries(P).sort((a,b)=>b[1]-a[1]);
   if(d===2){
@@ -190,18 +191,18 @@ function tweetsDay(d){
     add(1,{u:'프듀덕',h:'producer_stan',t:'10분',x:'{me.s} 프로듀서였던 거 실화냐… 인스타 팔로워 하루 만에 3만 넘음',l:12100,r:2600,v:300000,rp:300});
     add(1,{u:'회계사{ex.s}',h:'cpa_taeo',t:'14분',x:'{ex.s} 회계사ㅋㅋㅋ 단톡 "네." 한 글자 답장이 너무 회계사임',l:6400,r:900,v:140000,rp:120,media:chatSVG([['ex','네.']])});
     add(f.banter3,{u:'킹받음',h:'kingbat',t:'20분',x:'"말 놔도 돼?" "싫은데요 ㅋㅋ" {me.s} 진짜 {mg.s} 놀리는 데 재능 있음',l:7300,r:1100,v:150000,rp:140});
-    add(f.dateWith==='ex',{u:'과몰입러',h:'overimmerse',t:'25분',x:'{me.s} {ex.s} 둘 다 라온 식사권 골랐음!!!!! 근데 라온이 둘 5주년 장소래…\n그 자리 그대로 앉음',l:16200,r:4100,v:410000,rp:700,media:capSVG({tone:'table',sub:'(메뉴판도 안 보고 파스타 두 개)'})});
-    add(f.dateWith==='mg',{u:'{mg.s}{me.s}',h:'mgwj',t:'25분',x:'횟집 수조 앞에서 광어 이름 짓는 {mg.s}ㅋㅋㅋㅋ 서른 다 된 사람 맞냐',l:9900,r:2000,v:220000,rp:310,media:capSVG({tone:'table',sub:'"얘 이름 지어주자"'})});
-    add(f.dateWith==='js'||f.jsCart,{u:'룸메즈',h:'roommates',t:'28분',x:'{me.s} {js.s} 분식집에서 떡볶이 맵기 내기함ㅋㅋ 이건 그냥 대학 동기 아님?',l:6100,r:800,v:130000,rp:90});
-    add(f.dateWith==='so',{u:'막내온탑',h:'sion_top',t:'30분',x:'"형 손 차가워 보여서요" 어묵 국물 밀어주는 {so.s} 꼬리 보임',l:5600,r:700,v:110000,rp:80});
+    add(f.dateWith==='ex',{pk:'tw_raon',u:'과몰입러',h:'overimmerse',t:'25분',x:'{me.s} {ex.s} 둘 다 라온 식사권 골랐음!!!!! 근데 라온이 둘 5주년 장소래…\n그 자리 그대로 앉음',l:16200,r:4100,v:410000,rp:700,media:capSVG({tone:'table',sub:'(메뉴판도 안 보고 파스타 두 개)'})});
+    add(f.dateWith==='mg',{pk:'tw_fish',u:'{mg.s}{me.s}',h:'mgwj',t:'25분',x:'횟집 수조 앞에서 광어 이름 짓는 {mg.s}ㅋㅋㅋㅋ 서른 다 된 사람 맞냐',l:9900,r:2000,v:220000,rp:310,media:capSVG({tone:'table',sub:'"얘 이름 지어주자"'})});
+    add(f.dateWith==='js'||f.jsCart,{pk:'tw_bunsik',u:'룸메즈',h:'roommates',t:'28분',x:'{me.s} {js.s} 분식집에서 떡볶이 맵기 내기함ㅋㅋ 이건 그냥 대학 동기 아님?',l:6100,r:800,v:130000,rp:90});
+    add(f.dateWith==='so',{pk:'tw_oden',u:'막내온탑',h:'sion_top',t:'30분',x:'"형 손 차가워 보여서요" 어묵 국물 밀어주는 {so.s} 꼬리 보임',l:5600,r:700,v:110000,rp:80});
     add(f.liePasta,{u:'촉',h:'instinct',t:'33분',x:'{ex.s|이가} "아직 파스타 좋아해?" 물었는데 {me.s} "이제 별로"\n\n아니 첫날 저녁 투표 파스타 찍었잖아요',l:11400,r:2500,v:260000,rp:380});
     add(!!S.flags.exPicked1,{u:'추리반장',h:'detective_k',t:'40분',x:'제작진 피셜 {ex.s}도 데이트 신청 {me.s} 썼대… 근데 {me.s|은는} 다른 사람 씀',l:13800,r:3300,v:330000,rp:560});
   } else if(d===3){
     add(1,{...off,pin:true,t:'1시간',x:'🗝 X 데이트\n각자의 X와 보낸 하루. 누가 누구와 있었을까?\n{tag}',l:24100,r:6200,v:920000,rp:2300});
     add(1,{u:'X추리반',h:'x_reasoning',t:'8분',x:'🧵 3화 X 데이트 장소로 다 들킴\n{me.s} - {ex.s}: 같은 추억 공간에 머그컵 두 개\n{mg.s} - {hj.s}: 돌아와서 또 움',l:21000,r:6100,v:540000,rp:980});
     add(f.teaseLetter,{u:'눈물버튼',h:'tearbtn_',t:'12분',x:'"형 거 좀 건조하더라" ← 첫날 소개서 얘기 7년 산 사람만 할 수 있는 말투',l:9800,r:2000,v:210000,rp:250});
-    add(f.askedPocket,{u:'줌인전문',h:'zoomzoom',t:'15분',x:'{ex.s} 왼쪽 주머니 계속 만지는 거 다들 봄??? 거기 뭐 있음',l:15400,r:4200,v:390000,rp:610,media:capSVG({tone:'night',name:CAST.ex.s,who:'ex',sub:'"…아무것도."'})});
-    add(f.coldDate,{u:'ㅠ',h:'sad_t',t:'18분',x:'"그런 거 이제 신경 쓰지 마" {me.s} 말에 {ex.s} 표정 무너짐',l:8800,r:1500,v:190000,rp:300});
+    add(f.askedPocket,{pk:'tw_pocket',u:'줌인전문',h:'zoomzoom',t:'15분',x:'{ex.s} 왼쪽 주머니 계속 만지는 거 다들 봄??? 거기 뭐 있음',l:15400,r:4200,v:390000,rp:610,media:capSVG({tone:'night',name:CAST.ex.s,who:'ex',sub:'"…아무것도."'})});
+    add(f.coldDate,{pk:'tw_face',u:'ㅠ',h:'sad_t',t:'18분',x:'"그런 거 이제 신경 쓰지 마" {me.s} 말에 {ex.s} 표정 무너짐',l:8800,r:1500,v:190000,rp:300});
     add(1,{u:'{mg.s}지킴이',h:'mg_guard',t:'22분',x:'{mg.s} X 데이트 다녀와서 또 화장실ㅋㅋㅋ 이번엔 {hj.s|이가} 휴지 채워놓음',l:11200,r:2400,v:250000,rp:330});
     add(c.mug,{u:'머그탐정',h:'mug_detective',t:'30분',x:'{me.s} 인스타 작업실 사진 머그컵이랑 추억 공간 머그컵 같은 거임\n\n제 말 맞았죠',l:19800,r:5600,v:480000,rp:900});
   } else if(d===4){
@@ -213,15 +214,15 @@ function tweetsDay(d){
     add(f.dyLie,{u:'촉',h:'instinct',t:'20분',x:'{dy.s}: "{ex.s} 씨랑 친하세요?" {me.s}: "아뇨. 별로"\n\n7년…',l:8800,r:1600,v:190000,rp:290});
   } else if(d===5){
     add(1,{...off,pin:true,t:'1시간',x:'🌊 강릉. 그리고 진실게임\n{tag}',l:26800,r:7100,v:990000,rp:2600});
-    add(c.truth,{u:'눈물버튼',h:'tearbtn_',t:'6분',x:'{ex.s} "…있어요." 3초 동안 숨 참음',l:30100,r:9200,v:880000,rp:1700,media:capSVG({tone:'night',name:CAST.ex.s,who:'ex',sub:'"…있어요."',color:'#ffe14d'})});
+    add(c.truth,{pk:'tw_truth',u:'눈물버튼',h:'tearbtn_',t:'6분',x:'{ex.s} "…있어요." 3초 동안 숨 참음',l:30100,r:9200,v:880000,rp:1700,media:capSVG({tone:'night',name:CAST.ex.s,who:'ex',sub:'"…있어요."',color:'#ffe14d'})});
     add(f.saidYes,{u:'과몰입러',h:'overimmerse',t:'9분',x:'{me.s} "X랑 다시 만날 생각 있어요?" "…있어요"\n\n강릉에서 이러면 반칙이지',l:28800,r:8800,v:830000,rp:1500});
     add(f.saidNo,{u:'ㅠ',h:'sad_t',t:'9분',x:'"아니요" 할 때 {ex.s} 잔 내려놓는 소리 들림…',l:12000,r:2100,v:300000,rp:600});
-    add(st.so>=4,{u:'막내온탑',h:'sion_top',t:'12분',x:'{so.s} 바다 들어가서 "형도 와요!!" 하는 거 청춘 영화임',l:14400,r:3100,v:350000,rp:420,media:capSVG({tone:'sofa',sub:'"형도 와요!!"'})});
-    add(f.jsLean,{u:'룸메즈',h:'roommates',t:'15분',x:'{me.s} 술 취해서 {js.s} 어깨에 기댐… 친구 케미가 이렇게 무섭다',l:10400,r:1900,v:240000,rp:360});
+    add(st.so>=4,{pk:'tw_sea',u:'막내온탑',h:'sion_top',t:'12분',x:'{so.s} 바다 들어가서 "형도 와요!!" 하는 거 청춘 영화임',l:14400,r:3100,v:350000,rp:420,media:capSVG({tone:'sofa',sub:'"형도 와요!!"'})});
+    add(f.jsLean,{pk:'tw_lean',u:'룸메즈',h:'roommates',t:'15분',x:'{me.s} 술 취해서 {js.s} 어깨에 기댐… 친구 케미가 이렇게 무섭다',l:10400,r:1900,v:240000,rp:360});
     add(f.lieX,{u:'촉',h:'instinct',t:'20분',x:'"이 중에 X 있어요?" "없어요" ← 시청자 전원 거짓말 탐지기 울림',l:9300,r:1300,v:210000,rp:330});
   } else if(d===6){
     add(1,{...off,pin:true,t:'1시간',x:'🎤 속마음 인터뷰\n{tag}',l:22400,r:5600,v:860000,rp:1900});
-    add(1,{u:'눈물버튼',h:'tearbtn_',t:'4분',x:'{ex.s} 인터뷰\n"그날 종로에 반지 사러 갔었어요. 근데 말을 못 했어요."\n\n그래서 D-17이었냐고',l:48800,r:16100,v:1600000,rp:4200,media:capSVG({tone:'night',name:CAST.ex.s,who:'ex',sub:'"그날 종로에 반지 사러 갔었어요"',color:'#ffe14d'})});
+    add(1,{pk:'tw_ring',u:'눈물버튼',h:'tearbtn_',t:'4분',x:'{ex.s} 인터뷰\n"그날 종로에 반지 사러 갔었어요. 근데 말을 못 했어요."\n\n그래서 D-17이었냐고',l:48800,r:16100,v:1600000,rp:4200,media:capSVG({tone:'night',name:CAST.ex.s,who:'ex',sub:'"그날 종로에 반지 사러 갔었어요"',color:'#ffe14d'})});
     add(c.interview,{u:'새벽세시',h:'am_3',t:'8분',x:'{me.s} 인터뷰 "다 좋은데 그게 변할까 봐 무서웠어요"\n\n둘이 같은 걸 무서워했던 거잖아',l:36100,r:11000,v:1100000,rp:2600});
     add(f.ivNo,{u:'ㅠ',h:'sad_t',t:'10분',x:'"아니요. 끝났어요." {me.s} 진심일까',l:9000,r:1200,v:200000,rp:500});
     add(1,{u:SHOW.name+' 투표방',h:'hs_poll',t:'20분',x:'최종 선택 예측: {me.s|은는} 누구를?',l:9800,r:2200,v:300000,rp:900,poll:top.map(([k,v])=>[CAST[k].s,v]),pollN:52100});
@@ -229,13 +230,13 @@ function tweetsDay(d){
   } else {
     const fp=S.final? S.final.p : {}; const me=S.final?S.final.me:'ex'; const good=S.final&&S.final.good;
     add(1,{...off,pin:true,t:'방금',x:'💌 최종 선택\n일주일의 끝, 모두의 선택\n{tag}',l:88000,r:31000,v:4200000,rp:12000,media:smsSVG()});
-    add(me==='ex'&&good,{u:'과몰입러',h:'overimmerse',t:'1분',x:'재회!!!!!!!!!!!!!!!!!!!\n반지 상자 주머니에 넣어주는 거 보고 울었다 진짜로',l:120000,r:40000,v:5100000,rp:9000});
+    add(me==='ex'&&good,{pk:'tw_reunion',u:'과몰입러',h:'overimmerse',t:'1분',x:'재회!!!!!!!!!!!!!!!!!!!\n반지 상자 주머니에 넣어주는 거 보고 울었다 진짜로',l:120000,r:40000,v:5100000,rp:9000});
     add(me==='ex'&&!good,{u:'눈물버튼',h:'tearbtn_',t:'1분',x:'{ex.s} "이번엔 내가 기다릴게"\n\n최종 선택 안 했는데 이게 제일 큰 고백임',l:91000,r:30000,v:3800000,rp:7000});
-    add(me==='mg'&&good,{u:'{mg.s}{me.s}',h:'mgwj',t:'1분',x:'{mg.s}{me.s} 성사!!!!!! 첫날 단톡에서 싸운 둘이!!!!',l:64000,r:18000,v:2100000,rp:4000});
+    add(me==='mg'&&good,{pk:'tw_mgme',u:'{mg.s}{me.s}',h:'mgwj',t:'1분',x:'{mg.s}{me.s} 성사!!!!!! 첫날 단톡에서 싸운 둘이!!!!',l:64000,r:18000,v:2100000,rp:4000});
     add(me==='mg'&&!good,{u:'{mg.s}지킴이',h:'mg_guard',t:'1분',x:'{mg.s} 아무도 안 고름… "아직 정리가 안 됐어" 하고 또 움',l:42000,r:9000,v:1300000,rp:3000});
     add(!['ex','mg'].includes(me),{u:'환승파',h:'transfer_team',t:'1분',x:good?`{me.s} 환승 성공!! ${CAST[me].s}랑 나감`:`{me.s} 혼자 나감… ${CAST[me].s}는 다른 선택`,l:52000,r:12000,v:1700000,rp:3500});
     add(fp.ex==='me'&&me!=='ex',{u:'ㅠ',h:'sad_t',t:'2분',x:'{ex.s|은는} 끝까지 {me.s} 골랐다…',l:70000,r:21000,v:2600000,rp:5000});
-    add(fp.mg==='hj',{u:'{hj.s}{mg.s} X설',h:'hjmg_x',t:'2분',x:'{mg.s} {hj.s} 재회!!! "울 줄 알았어요"가 복선이었다',l:58000,r:15000,v:1900000,rp:3600});
+    add(fp.mg==='hj',{pk:'tw_mghj',u:'{hj.s}{mg.s} X설',h:'hjmg_x',t:'2분',x:'{mg.s} {hj.s} 재회!!! "울 줄 알았어요"가 복선이었다',l:58000,r:15000,v:1900000,rp:3600});
     add(fp.ca==='js',{u:'{js.s|아야}',h:'junseo_ya',t:'3분',x:'{js.s} {ca.s} 재회. 첫날 팔짱 방향이 맞았다',l:21000,r:4000,v:600000,rp:800});
     add(1,{u:'메기기다림',h:'waiting_catfish',t:'3분',x:'{dy.s|은는} {ex.s} 골랐는데 {ex.s|은는}… 메기의 일주일',l:18000,r:3000,v:500000,rp:900});
   }
@@ -246,15 +247,15 @@ function tweetsDay(d){
 /* ---- 인터뷰 컷 · 설렘 · 질투 ---- */
 function emoTweets(d){
   const L=[], f=S.flags, st=S.st;
-  const add=(cond,o)=>{ if(cond){ o.id='emo'+d+'_'+L.length; o.x=T(o.x); L.push(o);} };
+  const add=(cond,o)=>{ if(cond){ o.id='emo'+d+'_'+L.length; o.x=T(o.x); twPhoto(o); L.push(o);} };
   const I=EX_INTERVIEW[d];
   if(I){ const line=st.dist>=2?I.near:I.far;
-    add(1,{u:SHOW.name+' 공식',h:'hwanseunglog_tv',vf:true,av:'#ff5c8a',t:'30분',x:'[인터뷰] {ex.s}\n\n'+line,l:30000+d*4000,r:9000,v:900000,rp:2400,media:capSVG({tone:'night',name:CAST.ex.s,who:'ex',sub:line.split('\n').pop(),color:'#ffe14d'})});
+    add(1,{pk:['tw_exint'+d,'tw_exint'],u:SHOW.name+' 공식',h:'hwanseunglog_tv',vf:true,av:'#ff5c8a',t:'30분',x:'[인터뷰] {ex.s}\n\n'+line,l:30000+d*4000,r:9000,v:900000,rp:2400,media:capSVG({tone:'night',name:CAST.ex.s,who:'ex',sub:line.split('\n').pop(),color:'#ffe14d'})});
     add(1,{u:'눈물버튼',h:'tearbtn_',t:'25분',x:st.dist>=2?'{ex.s} 인터뷰 보고 울었다 {me.s|은는} 이거 모르잖아…':'"제가 보면 되니까" 이거 어떻게 버팀',l:14000+d*1500,r:3000,v:300000,rp:500});
   }
   const top=topSuitor();
   if(st[top]>=3 && d<=6){ const lines=SUITOR_INTERVIEW[top]; const line=lines[d%2];
-    add(1,{u:SHOW.name+' 공식',h:'hwanseunglog_tv',vf:true,av:'#ff5c8a',t:'40분',x:`[인터뷰] ${CAST[top].s}\n\n`+line,l:15000+d*2000,r:4000,v:500000,rp:900,media:capSVG({tone:'sofa',name:CAST[top].s,who:top,sub:line.length>24?line.slice(0,24)+'…':line})}); }
+    add(1,{pk:'tw_int_'+top,u:SHOW.name+' 공식',h:'hwanseunglog_tv',vf:true,av:'#ff5c8a',t:'40분',x:`[인터뷰] ${CAST[top].s}\n\n`+line,l:15000+d*2000,r:4000,v:500000,rp:900,media:capSVG({tone:'sofa',name:CAST[top].s,who:top,sub:line.length>24?line.slice(0,24)+'…':line})}); }
   add(f.flMg&&d<=6,{u:'{mg.s}{me.s}',h:'mgwj',t:'15분',x:d===2?'새벽 거실 라면 한 냄비 젓가락 하나ㅠㅠㅠ 이게 설렘이지':d===4?'"왼쪽만 보조개 생기는 거 알아?" 룸메 침대 사이 1미터 미쳤다':'"반은 너 때문이야" {mg.s} 울면서 고백함',l:22000,r:6000,v:600000,rp:900});
   add(f.flHj&&d<=6,{u:'연상최고',h:'older_best',t:'15분',x:d===2?'담요 반 접어서 밀어주는 {hj.s}… 말 없는 다정함':d===4?'"자기 전엔 찬물 말고요" 이 대사 하나로 {hj.s} 입덕':'"저는 원래 오래 기다리는 사람이에요" ㅠㅠ',l:18000,r:4000,v:450000,rp:700});
   add(f.flJs&&d<=6,{u:'룸메즈',h:'roommates',t:'15분',x:d===2?'게임 일부러 져주는 거 들킴ㅋㅋㅋ "야 너 지금 져주는 거지?"':d===4?'방 바뀌었는데 문 두드리는 {js.s}… 친구 맞냐':'{js.s} 처음으로 장난 안 침 "너 울면 나한테 와"',l:19000,r:4500,v:470000,rp:760});
@@ -263,7 +264,7 @@ function emoTweets(d){
   add(f.coolFake&&(d===2||d===5),{u:'촉',h:'instinct',t:'18분',x:'{ex.s} 데이트 사진에 공감 누르는 {me.s} 손가락 떨리는 거 나만 봄?',l:9000,r:1500,v:200000,rp:300});
   add(d===2&&f.dateWith!=='ex',{u:'눈물버튼',h:'tearbtn_',t:'20분',x:'{ex.s} 혼자 라온 골랐는데 거기가 {me.s|이랑} 5주년 장소라고…\n{ca.s|이랑} 앉은 자리가 그 자리래',l:31000,r:9800,v:900000,rp:1700});
   add(d===2&&f.xchatOpen,{u:'X채팅룸러',h:'xchat_lover',t:'22분',x:f.xcWarm?'X 채팅룸에서 "밥은 먹었냐고 제일 많이 묻는 사람이에요"\n{me.s} 아직 좋아하는 거 다 티 남':f.xcCold?'X 채팅룸 "별로예요. 기대하지 마세요" 이거 질투 아님?':'X 채팅룸 미쳤다 데이트 상대의 X랑 익명 채팅이라니',l:19000,r:4400,v:520000,rp:880});
-  add(d===5&&f.holdHand,{u:'과몰입러',h:'overimmerse',t:'5분',x:'X와의 20분 남은 1분에 {me.s|이가} {ex.s} 손 잡음\n\n카메라 감독님 왜 줌 안 해요',l:52000,r:16000,v:1500000,rp:3900,media:capSVG({tone:'night',sub:'(남은 시간 1분)',color:'#ffe14d'})});
+  add(d===5&&f.holdHand,{pk:'tw_hand',u:'과몰입러',h:'overimmerse',t:'5분',x:'X와의 20분 남은 1분에 {me.s|이가} {ex.s} 손 잡음\n\n카메라 감독님 왜 줌 안 해요',l:52000,r:16000,v:1500000,rp:3900,media:capSVG({tone:'night',sub:'(남은 시간 1분)',color:'#ffe14d'})});
   add(d===5&&f.toldFear,{u:'새벽세시',h:'am_3',t:'8분',x:'"싫었던 게 아니라 무서웠어" 마당에서 처음 말함…',l:34000,r:9000,v:960000,rp:2100});
   add(d===6&&f.touchCafe,{u:'줌인전문',h:'zoomzoom',t:'6분',x:'X 지목 데이트 테이블 위 손끝 닿는 거 봤냐고 한 뼘이었는데',l:41000,r:12000,v:1200000,rp:2800});
   add(d===6&&f.notPicked,{u:'ㅠ',h:'sad_t',t:'6분',x:'{ex.s|이가} {dy.s} 지목했을 때 {me.s} 표정…',l:22000,r:5000,v:640000,rp:1600});

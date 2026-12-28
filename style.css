@@ -496,3 +496,16 @@ body.tiny .composer .sugs{padding-bottom:26px}
 #scene .sop:active{background:rgba(255,255,255,.4)}
 #scene .sop.ghost{background:rgba(0,0,0,.25);border:1px dashed rgba(255,255,255,.4)}
 body.short #scene .who{margin-top:16px}body.short #scene .top{padding-top:52px}
+
+/* 사진 체크리스트 */
+#photolist{position:fixed;inset:0;z-index:999;background:#f2f2f7;overflow-y:auto;font:15px/1.4 var(--font);color:#000;-webkit-user-select:text;user-select:text}
+#photolist .pl-in{max-width:560px;margin:0 auto;padding:16px 16px 60px}
+#photolist .pl-hd{display:flex;align-items:center;gap:10px;position:sticky;top:0;background:#f2f2f7;padding:10px 0;z-index:2}
+#photolist .pl-hd b{font-size:22px}#photolist .pl-hd span{color:#8a8a8e;flex:1}
+#photolist .pl-hd button{color:#007aff;font-size:16px}
+#photolist .pl-help{background:#fff;border-radius:12px;padding:12px 14px;margin:4px 0 8px;color:#333}
+#photolist h4{margin:18px 4px 6px;color:#6d6d72;font-size:13px;font-weight:600}
+#photolist .pl-row{display:flex;align-items:center;gap:12px;background:#fff;padding:8px 12px;border-bottom:.5px solid #e5e5ea}
+#photolist .pl-th{width:44px;height:44px;border-radius:8px;flex:none;background:#e5e5ea center/cover;display:grid;place-items:center;color:#aeaeb2;font-weight:700}
+#photolist .pl-row div:nth-child(2){flex:1}#photolist .pl-row b{display:block;font-size:16px}
+#photolist .pl-row small{color:#8a8a8e;font-size:12.5px}#photolist .pl-row i{color:#34c759;font-style:normal;font-weight:700}

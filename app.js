@@ -425,7 +425,7 @@ function vTalkHome(){
 }
 function vProfile(k){
   const P=PROFILES[k]||{}; const c=CAST[k]; const isMe=k==='me';
-  const pfp = isMe ? (S.myPfp==='couple'?photoSrc('meNow'):'') : (k==='ex'?photoSrc('exNow'):'');
+  const pfp = isMe ? (S.myPfp==='couple'?photoSrc('meNow'):(ASSETS.avatars.me||'')) : (k==='ex'?(ASSETS.photos.exNow||ASSETS.avatars.ex||photoSrc('exNow')):(ASSETS.avatars[k]||''));
   if(V.hist) return vHist(k);
   const chatOk=S.chats[k]&&S.chats[k].msgs.length;
   return `<div class="view prof fadein" style="background:linear-gradient(180deg,hsl(${hue(c.n)} 22% 52%),hsl(${hue(c.n)} 25% 22%))">
